@@ -1,0 +1,142 @@
+name: Release
+
+# Push a tag such as v0.2.0 to build, create a GitHub Release and submit the
+# package to the Chrome Web Store. Setup and settings: docs/releasing.md
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      store:
+        description: Upload to the Chrome Web Store
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm test
+
+      - name: Check tag matches version
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          manifest=$(jq -r .version public/manifest.json)
+          pkg=$(jq -r .version package.json)
+          if [ "$tag" != "$manifest" ] || [ "$tag" != "$pkg" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, manifest $manifest and package.json $pkg must match"
+            exit 1
+          fi
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
+
+      # Runs the i18n check and the build, then packs dist
+      - run: npm run zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: release/northstar-${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
+
+  github-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "northstar-$VERSION.zip" --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" "northstar-$VERSION.zip" -R "$GITHUB_REPOSITORY" \
+              --title "Northstar $VERSION" --generate-notes --verify-tag
+          fi
+
+  chrome-web-store:
+    needs: build
+    # Skipped until the store item exists and CWS_EXTENSION_ID is set
+    if: vars.CWS_EXTENSION_ID != '' && (github.event_name == 'push' || inputs.store)
+    runs-on: ubuntu-latest
+    environment: chrome-web-store
+    env:
+      API: https://chromewebstore.googleapis.com
+      ITEM: publishers/${{ vars.CWS_PUBLISHER_ID }}/items/${{ vars.CWS_EXTENSION_ID }}
+      PUBLISH_TYPE: ${{ vars.CWS_PUBLISH_TYPE || 'DEFAULT_PUBLISH' }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+
+      - name: Get access token
+        env:
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          for v in CLIENT_ID CLIENT_SECRET REFRESH_TOKEN; do
+            [ -n "${!v}" ] || { echo "::error::Secret CWS_$v is not set"; exit 1; }
+          done
+          [ -n "${{ vars.CWS_PUBLISHER_ID }}" ] || { echo "::error::Variable CWS_PUBLISHER_ID is not set"; exit 1; }
+          token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            --data-urlencode "client_id=$CLIENT_ID" \
+            --data-urlencode "client_secret=$CLIENT_SECRET" \
+            --data-urlencode "refresh_token=$REFRESH_TOKEN" \
+            --data-urlencode "grant_type=refresh_token" | jq -r .access_token)
+          [ -n "$token" ] && [ "$token" != null ] || { echo "::error::Could not get an access token"; exit 1; }
+          echo "::add-mask::$token"
+          echo "TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Upload package
+        run: |
+          res=$(curl -sS --fail-with-body -X POST -H "Authorization: Bearer $TOKEN" \
+            -T "northstar-$VERSION.zip" "$API/upload/v2/$ITEM:upload")
+          echo "$res" | jq .
+          state=$(echo "$res" | jq -r .uploadState)
+          for i in $(seq 1 30); do
+            [ "$state" = IN_PROGRESS ] || break
+            sleep 10
+            state=$(curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" \
+              "$API/v2/$ITEM:fetchStatus" | jq -r .lastAsyncUploadState)
+            echo "upload state: $state"
+          done
+          [ "$state" = SUCCEEDED ] || { echo "::error::Upload ended in state $state"; exit 1; }
+
+      - name: Submit for review
+        run: |
+          res=$(curl -sS --fail-with-body -X POST -H "Authorization: Bearer $TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$(jq -n --arg t "$PUBLISH_TYPE" '{publishType: $t}')" \
+            "$API/v2/$ITEM:publish")
+          echo "$res" | jq .
+          state=$(echo "$res" | jq -r .state)
+          case "$state" in
+            PENDING_REVIEW|STAGED|PUBLISHED) echo "### Chrome Web Store: $state ($VERSION)" >> "$GITHUB_STEP_SUMMARY" ;;
+            *) echo "::error::Publish returned state $state"; exit 1 ;;
+          esac

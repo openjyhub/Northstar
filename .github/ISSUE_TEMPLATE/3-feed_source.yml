@@ -1,0 +1,48 @@
+name: Feed source
+description: Suggest a new Radar source or pack, or report a source that stopped working
+title: "[Source]: "
+labels: ["source", "needs-triage"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - Suggest a new source
+        - Suggest a new source pack (several sources for a topic or region)
+        - A built-in source is broken
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Source name
+      placeholder: "Example Security Blog"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Feed URL (RSS / Atom) or site
+      placeholder: "https://example.com/feed.xml"
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Topic and language
+      placeholder: "Security · English"
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is worth adding, or what goes wrong
+      description: For a broken source, copy the error shown next to it in Settings → Sources.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Source quality
+      options:
+        - label: The feed is public, free and does not require login.
+        - label: It publishes original reporting or first-hand content, not only reposts.

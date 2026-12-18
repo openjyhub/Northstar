@@ -1,0 +1,20 @@
+{
+  "appName": {
+    "message": "Northstar — Marcadores y Radar tecnológico"
+  },
+  "appDesc": {
+    "message": "Nueva pestaña local: busca y organiza marcadores, sigue noticias tech y clasifica tu bandeja de lectura. IA opcional."
+  },
+  "actionTitle": {
+    "message": "Guardar esta página en la bandeja de Northstar"
+  },
+  "cmdSave": {
+    "message": "Guardar la página actual en la bandeja de entrada"
+  },
+  "ctxSavePage": {
+    "message": "Guardar página en la bandeja de Northstar"
+  },
+  "ctxSaveLink": {
+    "message": "Guardar enlace en la bandeja de Northstar"
+  }
+}
