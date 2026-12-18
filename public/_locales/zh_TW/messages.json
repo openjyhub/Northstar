@@ -1,0 +1,20 @@
+{
+  "appName": {
+    "message": "Northstar — 書籤與技術雷達"
+  },
+  "appDesc": {
+    "message": "本機優先的新分頁工作台：搜尋與清理書籤、追蹤你關心的技術資訊、整理稍後讀收件匣，可選用 AI 輔助。"
+  },
+  "actionTitle": {
+    "message": "將目前頁面存入 Northstar 收件匣"
+  },
+  "cmdSave": {
+    "message": "儲存目前頁面到收件匣"
+  },
+  "ctxSavePage": {
+    "message": "儲存頁面到 Northstar 收件匣"
+  },
+  "ctxSaveLink": {
+    "message": "儲存連結到 Northstar 收件匣"
+  }
+}

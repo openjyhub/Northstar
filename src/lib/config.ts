@@ -1,0 +1,12 @@
+// Project-level settings that forks are expected to change.
+
+/**
+ * Page opened after the extension is uninstalled (a short "why did you leave?" survey), chosen by the
+ * browser UI language: a key matches the language prefix (zh-CN, zh-TW → zh), otherwise `default`.
+ * Leave a value empty to open nothing. Only the extension version and the UI language are appended
+ * as query parameters (v, lang); nothing else is sent.
+ */
+export const UNINSTALL_SURVEY_URLS: Record<string, string> = {
+  default: 'https://tally.so/r/jeMvb6',
+  zh: 'https://tally.so/r/zEzLj1',
+};

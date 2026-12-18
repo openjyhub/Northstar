@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest an improvement or a new feature
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Describe the problem first. A clear problem is easier to solve well than a specific solution.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Home, Radar, Inbox, Library, Search, AI features, Settings / sync, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      placeholder: "When I ..., I have to ..., which is slow because ..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you have tried
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Product fit
+      description: Northstar is local-first and privacy-respecting.
+      options:
+        - label: This works without a Northstar account or server.
+        - label: This does not need new browser permissions (or I explain why below).
