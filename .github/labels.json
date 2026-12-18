@@ -1,0 +1,14 @@
+[
+  { "name": "bug", "color": "d73a4a", "description": "Something is not working" },
+  { "name": "enhancement", "color": "2dd4bf", "description": "New feature or improvement" },
+  { "name": "source", "color": "0e8a16", "description": "Radar feed sources and packs" },
+  { "name": "i18n", "color": "5319e7", "description": "Translations and localization" },
+  { "name": "needs-triage", "color": "fbca04", "description": "Not reviewed yet" },
+  { "name": "confirmed", "color": "1d76db", "description": "Reproduced or accepted" },
+  { "name": "needs-info", "color": "fef2c0", "description": "Waiting for more details from the reporter" },
+  { "name": "good first issue", "color": "7057ff", "description": "Small, well-defined, good for new contributors" },
+  { "name": "help wanted", "color": "008672", "description": "Contributions welcome" },
+  { "name": "duplicate", "color": "cfd3d7", "description": "Already reported" },
+  { "name": "wontfix", "color": "ffffff", "description": "Out of scope or not planned" },
+  { "name": "security", "color": "b60205", "description": "Security hardening (vulnerabilities go to private advisories)" }
+]

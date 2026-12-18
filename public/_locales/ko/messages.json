@@ -1,0 +1,20 @@
+{
+  "appName": {
+    "message": "Northstar — 북마크 및 기술 레이더"
+  },
+  "appDesc": {
+    "message": "로컬 우선 새 탭: 북마크를 검색하고 정리하고, 관심 있는 기술 뉴스를 따라가며, 나중에 읽기 수신함을 정리하세요. AI는 선택 사항입니다."
+  },
+  "actionTitle": {
+    "message": "이 페이지를 Northstar 수신함에 저장"
+  },
+  "cmdSave": {
+    "message": "현재 페이지를 수신함에 저장"
+  },
+  "ctxSavePage": {
+    "message": "페이지를 Northstar 수신함에 저장"
+  },
+  "ctxSaveLink": {
+    "message": "링크를 Northstar 수신함에 저장"
+  }
+}

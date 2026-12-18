@@ -1,0 +1,8 @@
+{
+  "appName": { "message": "Northstar — Favoritos e Radar de Tecnologia" },
+  "appDesc": { "message": "Nova guia local: busque e organize favoritos, siga as notícias de tecnologia e faça a triagem do que ler depois. IA opcional." },
+  "actionTitle": { "message": "Salvar esta página na Caixa de entrada do Northstar" },
+  "cmdSave": { "message": "Salvar a página atual na Caixa de entrada" },
+  "ctxSavePage": { "message": "Salvar página na Caixa de entrada do Northstar" },
+  "ctxSaveLink": { "message": "Salvar link na Caixa de entrada do Northstar" }
+}
