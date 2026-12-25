@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import * as store from '../../lib/storage';
 import type { Bookmark } from '../../lib/types';
-import { displayScore, mixByLang, sourceOrigins } from '../../lib/feeds/engine';
+import { sourceOrigins } from '../../lib/feeds/engine';
 import { computeHealth } from '../../lib/health';
 import { isArchived } from '../../lib/bookmarks';
 import { newSince } from '../../lib/organize';
@@ -11,7 +11,8 @@ import { enableRadar } from '../quickstart';
 import { addToInbox, lastUse, useLib } from '../state';
 import { SearchBar } from '../home/SearchBar';
 import { SecuritySection } from '../home/SecuritySection';
-import { onlyRansomLive } from '../../lib/feeds/security';
+import { isRead } from '../../lib/feeds/stories';
+import { CaughtUp, useStories } from '../feed';
 import {
   BookmarkCard, Clock, FeedGrid, FolderPanels, LayoutSwitch, SectionHead, Shortcuts, StatCard, hideSection,
 } from '../home/widgets';
@@ -20,20 +21,14 @@ import {
 function useHomeData(radarLimit: number) {
   const { lib, hist, clicks, status } = useLib();
   const settings = store.useStored('settings');
-  const feed = store.useStored('feedItems');
-  const feedState = store.useStored('feedState');
+  const feed = useStories();
   const inbox = store.useStored('inbox');
   const review = store.useStored('review');
   const [seed, setSeed] = useState(() => Math.random());
 
   const fresh = useMemo(() => (lib ? newSince(lib, review) : []), [lib, review]);
   const health = useMemo(() => (lib ? computeHealth(lib, status, settings, hist, clicks) : null), [lib, status, settings, hist, clicks]);
-  const radar = useMemo(() => {
-    const now = Date.now();
-    const sorted = feed.filter(x => x.matched.length && !onlyRansomLive(x) && !feedState.read[x.id] && !feedState.hidden[x.id])
-      .sort((a, b) => displayScore(b, now) - displayScore(a, now));
-    return mixByLang(sorted, settings.zhShare).slice(0, radarLimit);
-  }, [feed, feedState, radarLimit, settings.zhShare]);
+  const radar = useMemo(() => feed.list.filter(s => !isRead(s, feed.state.read)).slice(0, radarLimit), [feed.list, feed.state, radarLimit]);
   const recent = useMemo(() => (lib ? [...lib.items].filter(b => !isArchived(b)).sort((a, b) => b.dateAdded - a.dateAdded).slice(0, 8) : []), [lib]);
   const rediscover = useMemo(() => {
     if (!lib) return [] as Bookmark[];
@@ -49,7 +44,7 @@ function useHomeData(radarLimit: number) {
     }
     return out;
   }, [lib, seed]); // eslint-disable-line
-  return { lib, settings, inbox, fresh, health, radar, recent, rediscover, reshuffle: () => setSeed(Math.random()) };
+  return { lib, settings, inbox, fresh, health, feed, radar, recent, rediscover, reshuffle: () => setSeed(Math.random()) };
 }
 type HomeData = ReturnType<typeof useHomeData>;
 
@@ -107,15 +102,17 @@ function RadarEmpty() {
 }
 
 function RadarSection({ d, dense }: { d: HomeData; dense?: boolean }) {
-  if (d.settings.homeHidden.includes('radar')) return null;
+  if (d.settings.focus || d.settings.homeHidden.includes('radar')) return null;
+  const { limit, read, list, done, more, hasMore } = d.feed;
+  const sub = !list.length ? undefined : limit ? fmt(t('今日已读 {a}/{b}', '{a} of {b} read today'), { a: read, b: list.length }) : fmt(t('{n} 条与你相关', '{n} relevant'), { n: d.radar.length });
   return (
     <section class="hsec">
-      <SectionHead icon="radar" title={t('今日雷达', "Today's radar")} sub={d.radar.length ? fmt(t('{n} 条与你相关', '{n} relevant'), { n: d.radar.length }) : undefined} onHide={() => hideSection('radar')}>
+      <SectionHead icon="radar" title={t('今日雷达', "Today's radar")} sub={sub} onHide={() => hideSection('radar')}>
         <a class="link" href="#/radar">{t('查看全部', 'See all')} →</a>
       </SectionHead>
       {d.radar.length
         ? <FeedGrid items={d.radar} dense={dense} />
-        : <RadarEmpty />}
+        : done ? <CaughtUp more={hasMore ? more : undefined} limit={limit} /> : <RadarEmpty />}
     </section>
   );
 }
@@ -160,6 +157,9 @@ function Minimal() {
 
 function Standard() {
   const d = useHomeData(7);
+  // Focus mode leaves the main column empty: move the folders there
+  const focus = d.settings.focus;
+  const folders = <FoldersSection limit={6} perPanel={8} />;
   return (
     <div class="home layout-standard">
       <div class="home-switch"><LayoutSwitch /></div>
@@ -169,7 +169,7 @@ function Standard() {
       </section>
       <Shortcuts max={16} />
       <div class="std-grid">
-        <div class="std-main"><SecuritySection limit={6} /><RadarSection d={d} /></div>
+        <div class="std-main"><SecuritySection limit={6} /><RadarSection d={d} />{focus && folders}</div>
         <aside class="std-side">
           <Stats d={d} />
           <CardsSection id="recent" icon="bookmark" title={t('最近收藏', 'Recently added')} items={d.recent.slice(0, 4)} meta={b => relTime(b.dateAdded)} />
@@ -177,13 +177,15 @@ function Standard() {
             tools={<IconBtn icon="refresh" title={t('换一批', 'Shuffle')} onClick={d.reshuffle} />} />
         </aside>
       </div>
-      <FoldersSection limit={6} perPanel={8} />
+      {!focus && folders}
     </div>
   );
 }
 
 function Full() {
   const d = useHomeData(13);
+  const focus = d.settings.focus;
+  const folders = <FoldersSection limit={12} perPanel={12} />;
   return (
     <div class="home layout-full">
       <div class="full-top">
@@ -193,7 +195,7 @@ function Full() {
       </div>
       <Shortcuts max={24} />
       <div class="full-grid">
-        <div class="full-main"><SecuritySection limit={8} /><RadarSection d={d} dense /></div>
+        <div class="full-main"><SecuritySection limit={8} /><RadarSection d={d} dense />{focus && folders}</div>
         <aside class="full-side">
           <Stats d={d} />
           <CardsSection id="recent" icon="bookmark" title={t('最近收藏', 'Recently added')} items={d.recent.slice(0, 6)} meta={b => relTime(b.dateAdded)} />
@@ -201,7 +203,7 @@ function Full() {
             tools={<IconBtn icon="refresh" title={t('换一批', 'Shuffle')} onClick={d.reshuffle} />} />
         </aside>
       </div>
-      <FoldersSection limit={12} perPanel={12} />
+      {!focus && folders}
     </div>
   );
 }

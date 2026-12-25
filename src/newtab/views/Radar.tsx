@@ -1,21 +1,18 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import * as store from '../../lib/storage';
 import type { FeedItem } from '../../lib/types';
-import { displayScore, mixByLang, refreshFeeds, sourceOrigins } from '../../lib/feeds/engine';
-import { onlyRansomLive } from '../../lib/feeds/security';
+import { refreshFeeds, sourceOrigins } from '../../lib/feeds/engine';
+import { localDay } from '../../lib/feeds/daily';
+import { isRead, members, type Story } from '../../lib/feeds/stories';
 import { AIError, isConfigured, makeDigest, summarizeUrl } from '../../lib/ai';
 import { fmt, relTime, t } from '../../i18n';
 import { stripHtml } from '../../lib/feeds/xml';
 import { FeedGrid } from '../home/widgets';
 import { Btn, Empty, Favicon, Icon, IconBtn, Markdown, Spinner, Tabs, toast } from '../components/ui';
+import { CaughtUp, Reports, hideStory, markRead, useStories } from '../feed';
 import { addToInbox, ensureOrigins, saveAsBookmark, useLib } from '../state';
 
 type Mode = 'foryou' | 'all' | 'unread';
-
-async function markRead(ids: string[]) {
-  const now = Date.now();
-  await store.update('feedState', s => ({ ...s, read: { ...s.read, ...Object.fromEntries(ids.map(id => [id, now])) } }));
-}
 
 export async function grantSourcePermissions(): Promise<boolean> {
   const sources = await store.get('sources');
@@ -32,7 +29,9 @@ export function aiErrorText(e: unknown): string {
   return (e as Error)?.message || String(e);
 }
 
-function FeedRow({ it, read, onRead }: { it: FeedItem; read: boolean; onRead: () => void }) {
+function FeedRow({ story, read }: { story: Story; read: boolean }) {
+  const { it, dups } = story;
+  const onRead = () => markRead(story);
   const { lib } = useLib();
   const [sum, setSum] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,7 +49,6 @@ function FeedRow({ it, read, onRead }: { it: FeedItem; read: boolean; onRead: ()
       setBusy(false);
     }
   };
-  const hide = () => store.update('feedState', s => ({ ...s, hidden: { ...s.hidden, [it.id]: Date.now() } }));
   return (
     <article class={`feed-row ${read ? 'read' : ''}`} tabIndex={-1} data-krow>
       <Favicon url={it.url} />
@@ -63,6 +61,7 @@ function FeedRow({ it, read, onRead }: { it: FeedItem; read: boolean; onRead: ()
           {it.commentsUrl ? <a href={it.commentsUrl} target="_blank" rel="noreferrer" onClick={onRead}><Icon name="comment" size={12} /> {it.comments ?? t('讨论', 'discuss')}</a> : null}
           <span>{relTime(it.publishedAt)}</span>
           {it.matched.map(m => <span class="chip">{m}</span>)}
+          <Reports dups={dups} onRead={onRead} />
         </div>
         {sum && <div class="ai-box"><Markdown text={sum} /></div>}
       </div>
@@ -70,7 +69,7 @@ function FeedRow({ it, read, onRead }: { it: FeedItem; read: boolean; onRead: ()
         <IconBtn icon="sparkle" title={t('AI 摘要', 'AI summary')} active={!!sum} onClick={summarize} act="ai" />
         <IconBtn icon="inbox" title={t('稍后读（存入收件箱）', 'Read later (inbox)')} onClick={() => addToInbox(it.url, it.title, 'feed')} act="inbox" />
         {lib && <IconBtn icon="bookmark" title={t('存为书签', 'Bookmark')} onClick={() => saveAsBookmark(lib, it.url, it.title)} act="pin" />}
-        <IconBtn icon="eyeoff" title={t('不感兴趣', 'Hide')} onClick={hide} act="del" />
+        <IconBtn icon="eyeoff" title={t('不感兴趣', 'Hide')} onClick={() => hideStory(story)} act="del" />
         {busy && <Spinner />}
       </div>
     </article>
@@ -82,7 +81,7 @@ function DigestCard({ candidates }: { candidates: FeedItem[] }) {
   const settings = store.useStored('settings');
   const topics = store.useStored('topics');
   const [busy, setBusy] = useState(false);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const ai = isConfigured(settings);
 
   const generate = async () => {
@@ -128,11 +127,10 @@ function DigestCard({ candidates }: { candidates: FeedItem[] }) {
 
 export function Radar() {
   const items = store.useStored('feedItems');
-  const state = store.useStored('feedState');
+  const { stories, ranked, list: picks, state, limit: dailyLimit, read: readToday, done, more, hasMore } = useStories();
   const meta = store.useStored('feedMeta');
   const sources = store.useStored('sources');
   const topics = store.useStored('topics');
-  const zhShare = store.useStored('settings').zhShare;
   const [mode, setMode] = useState<Mode>('foryou');
   const [topic, setTopic] = useState<string | null>(null);
   const [source, setSource] = useState<string | null>(null);
@@ -172,30 +170,38 @@ export function Radar() {
   }, []); // eslint-disable-line
 
   const now = Date.now();
-  // ransomware.live victims are high volume, so only summarized in the home Security section; listed only when that source is filtered
   const visible = useMemo(() => items.filter(x => !state.hidden[x.id]), [items, state.hidden]);
   const list = useMemo(() => {
-    let l = visible;
-    if (mode === 'foryou' || onlyRelevant) l = l.filter(x => x.matched.length > 0);
-    if (mode === 'unread') l = l.filter(x => !state.read[x.id]);
-    if (topic) l = l.filter(x => x.matched.includes(topic));
-    if (source) l = l.filter(x => x.sourceIds.includes(source));
-    else l = l.filter(x => !onlyRansomLive(x));
-    return mode === 'foryou'
-      ? mixByLang([...l].sort((a, b) => displayScore(b, now) - displayScore(a, now)), source ? 0 : zhShare)
-      : [...l].sort((a, b) => b.publishedAt - a.publishedAt);
-  }, [visible, mode, topic, source, state.read, onlyRelevant, zhShare]); // eslint-disable-line
+    // The daily limit applies to the plain "For you" list; picking a topic or source shows everything in it
+    let l = mode !== 'foryou' ? stories : topic || source ? ranked : picks;
+    if (source) {
+      // Lead with this source's own report. Also the only place that lists ransomware.live victims, which stories leave out
+      const storyOf = new Map(stories.flatMap(s => members(s).map(x => [x.id, s] as const)));
+      const own = visible.filter(x => x.sourceIds.includes(source)).map(it => {
+        const s = storyOf.get(it.id);
+        return { it, dups: s ? members(s).filter(x => x.id !== it.id) : [] };
+      });
+      const rank = new Map(l.map((s, i) => [s, i]));
+      const pos = (s: Story) => rank.get(storyOf.get(s.it.id)!) ?? l.length;
+      l = mode === 'foryou' ? own.filter(s => s.it.matched.length).sort((a, b) => pos(a) - pos(b)) : own;
+    }
+    if (onlyRelevant) l = l.filter(s => members(s).some(x => x.matched.length));
+    if (mode === 'unread') l = l.filter(s => !isRead(s, state.read));
+    if (topic) l = l.filter(s => members(s).some(x => x.matched.includes(topic)));
+    return mode === 'foryou' ? l : [...l].sort((a, b) => b.it.publishedAt - a.it.publishedAt);
+  }, [visible, stories, ranked, picks, mode, topic, source, state.read, onlyRelevant]);
+  const limited = mode === 'foryou' && !topic && !source && dailyLimit > 0;
 
   const digestCandidates = useMemo(
-    () => visible.filter(x => x.matched.length && now - x.publishedAt < 48 * 36e5).sort((a, b) => displayScore(b, now) - displayScore(a, now)),
-    [visible], // eslint-disable-line
+    () => stories.filter(s => s.it.matched.length && now - s.it.publishedAt < 48 * 36e5).map(s => s.it),
+    [stories], // eslint-disable-line
   );
 
   const topicCounts = useMemo(() => {
     const m = new Map<string, number>();
-    for (const x of visible) if (!state.read[x.id]) for (const tp of x.matched) m.set(tp, (m.get(tp) || 0) + 1);
+    for (const s of stories) if (!isRead(s, state.read)) for (const tp of new Set(members(s).flatMap(x => x.matched))) m.set(tp, (m.get(tp) || 0) + 1);
     return m;
-  }, [visible, state.read]);
+  }, [stories, state.read]);
   const sourceCounts = useMemo(() => {
     const m = new Map<string, number>();
     for (const x of visible) for (const s of x.sourceIds) m.set(s, (m.get(s) || 0) + 1);
@@ -261,7 +267,7 @@ export function Radar() {
             <button type="button" role="radio" aria-checked={viewMode === 'list'} class={viewMode === 'list' ? 'on' : ''} title={t('列表', 'List')} onClick={() => switchView('list')}><Icon name="keyboard" size={14} /><span>{t('列表', 'List')}</span></button>
           </div>
           <span class="muted small">{meta.lastRefresh ? fmt(t('{t}更新', 'updated {t}'), { t: relTime(meta.lastRefresh) }) : ''}</span>
-          <Btn small icon="check" onClick={() => markRead(list.map(x => x.id))}>{t('全部已读', 'Mark all read')}</Btn>
+          <Btn small icon="check" onClick={() => markRead(...list)}>{t('全部已读', 'Mark all read')}</Btn>
           <Btn small variant="primary" icon={refreshing || meta.running ? undefined : 'refresh'} onClick={refresh} disabled={refreshing}>
             {refreshing || meta.running ? <><Spinner /> {t('更新中', 'Updating')}</> : t('刷新', 'Refresh')}
           </Btn>
@@ -273,11 +279,12 @@ export function Radar() {
           </div>
         )}
         {mode === 'foryou' && !topic && !source && <DigestCard candidates={digestCandidates} />}
+        {limited && (done ? <CaughtUp more={hasMore ? more : undefined} limit={dailyLimit} /> : list.length > 0 && <div class="muted small daily-count">{fmt(t('今日已读 {a}/{b}', '{a} of {b} read today'), { a: readToday, b: list.length })}</div>)}
         {list.length === 0
-          ? <Empty icon="radar" title={items.length ? t('这里没有内容', 'Nothing here') : t('还没有抓取过内容', 'Nothing fetched yet')}>{!items.length && <Btn variant="primary" onClick={refresh}>{t('立即抓取', 'Fetch now')}</Btn>}</Empty>
+          ? !(limited && done) && <Empty icon="radar" title={items.length ? t('这里没有内容', 'Nothing here') : t('还没有抓取过内容', 'Nothing fetched yet')}>{!items.length && <Btn variant="primary" onClick={refresh}>{t('立即抓取', 'Fetch now')}</Btn>}</Empty>
           : viewMode === 'cards'
             ? <div class="radar-cards"><FeedGrid items={list.slice(0, limit)} featuredFirst={mode === 'foryou'} /></div>
-            : <div class="list">{list.slice(0, limit).map(it => <FeedRow key={it.id} it={it} read={!!state.read[it.id]} onRead={() => markRead([it.id])} />)}</div>}
+            : <div class="list">{list.slice(0, limit).map(it => <FeedRow key={it.it.id} story={it} read={isRead(it, state.read)} />)}</div>}
         {list.length > limit && <div class="center"><Btn onClick={() => setLimit(l => l + 60)}>{t('加载更多', 'Load more')} ({list.length - limit})</Btn></div>}
       </div>
     </div>

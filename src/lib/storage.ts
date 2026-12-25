@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type {
-  AutoMove, Clicks, Digest, FeedItem, ReviewState, Suggestion, FeedMeta, FeedState, InboxItem, LinkStatus, Settings, SourceConfig, Topic, TrashEntry,
+  AutoMove, Clicks, DailyPicks, Digest, FeedItem, ReviewState, Suggestion, FeedMeta, FeedState, InboxItem, LinkStatus, Settings, SourceConfig, Topic, TrashEntry,
 } from './types';
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -28,6 +28,8 @@ export const DEFAULT_SETTINGS: Settings = {
   feedRetentionDays: 14,
   muteWords: [],
   zhShare: 0,
+  dailyLimit: 0,
+  focus: false,
   clockFormat: 'auto',
   accent: '',
   density: 'comfortable',
@@ -61,6 +63,7 @@ export interface Schema {
   feedMeta: FeedMeta;
   feedState: FeedState;
   digest: Digest | null;
+  daily: DailyPicks | null;
   aiCache: Record<string, { text: string; at: number }>;
   review: ReviewState;
   suggestions: Record<string, Suggestion>;
@@ -80,6 +83,7 @@ export const DEFAULTS: Schema = {
   feedMeta: { lastRefresh: 0, errors: {} },
   feedState: { read: {}, hidden: {} },
   digest: null,
+  daily: null,
   aiCache: {},
   review: { since: 0, handled: {} },
   suggestions: {},

@@ -39,6 +39,7 @@
 npm install
 npm run build        # 产物在 dist/
 npm test             # 单元测试
+npm run smoke        # 在真实 Chrome 中打开每个页面（需先构建）
 ```
 
 1. 打开 `chrome://extensions`，开启右上角「开发者模式」

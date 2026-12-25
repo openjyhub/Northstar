@@ -626,5 +626,15 @@
   "Use the first option in Settings → General. By default Northstar follows your browser language.": "Utilisez la première option de Paramètres → Général. Par défaut, Northstar suit la langue du navigateur.",
   "What each page does": "À quoi sert chaque page",
   "Why does Northstar ask for access to websites?": "Pourquoi Northstar demande-t-il l’accès à des sites web ?",
-  "Why is Radar empty?": "Pourquoi Radar est-il vide ?"
+  "Why is Radar empty?": "Pourquoi Radar est-il vide ?",
+  "{a} of {b} read today": "{a} sur {b} lus aujourd’hui",
+  "{n} a day": "{n} par jour",
+  "+1 more report": "1 autre article",
+  "Daily limit for “For you”": "Limite quotidienne de « Pour vous »",
+  "Exit focus mode": "Quitter le mode concentration",
+  "Focus mode": "Mode concentration",
+  "Focus mode: hide Radar and security news": "Mode concentration : masquer Radar et les actualités sécurité",
+  "No limit": "Aucune limite",
+  "Picks only the top stories each day, so you can finish the feed. The rest stays under All.": "Ne retient que l’essentiel de chaque jour, pour que vous puissiez finir la liste. Le reste se trouve sous « Tout ».",
+  "You're all caught up for today.": "Vous avez tout lu pour aujourd’hui."
 }

@@ -39,6 +39,7 @@ Get Northstar from the [Chrome Web Store](https://chromewebstore.google.com/deta
 npm install
 npm run build        # output in dist/
 npm test             # unit tests
+npm run smoke        # open every page in a real Chrome (needs a build)
 ```
 
 1. Open `chrome://extensions` and turn on "Developer mode" (top right)

@@ -128,6 +128,15 @@ export interface FeedState {
   hidden: Record<string, number>;
 }
 
+/** Daily limit: the stories picked for "For you" on one day */
+export interface DailyPicks {
+  /** Local date, YYYY-MM-DD */
+  date: string;
+  ids: string[];
+  /** Places added with "Show more" */
+  extra: number;
+}
+
 export interface Digest {
   date: string;
   text: string;
@@ -171,6 +180,10 @@ export interface Settings {
   muteWords: string[];
   /** Target share of Chinese items in Radar (0 = no adjustment, sort by score) */
   zhShare: number;
+  /** Stories a day in "For you"; 0 = no limit */
+  dailyLimit: number;
+  /** Focus mode: hide Radar and security news on the home page, and the Radar badge */
+  focus: boolean;
   /** Clock: auto = follow the browser locale */
   clockFormat: 'auto' | '24h' | '12h';
   // Advanced

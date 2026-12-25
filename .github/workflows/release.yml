@@ -28,6 +28,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # all tags, to link the changes since the previous one
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -48,13 +50,27 @@ jobs:
           fi
           echo "version=$tag" >> "$GITHUB_OUTPUT"
 
+      # Fails when CHANGELOG.md has no section for this version
+      - name: Release notes
+        run: |
+          mkdir -p release
+          node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > release/notes.md
+          prev=$(git tag --list 'v*.*.*' --sort=-v:refname | grep -A1 -Fx "$GITHUB_REF_NAME" | sed -n 2p)
+          if [ -n "$prev" ]; then
+            printf '\n**Full Changelog**: %s/%s/compare/%s...%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$prev" "$GITHUB_REF_NAME" >> release/notes.md
+          fi
+          cat release/notes.md >> "$GITHUB_STEP_SUMMARY"
+
       # Runs the i18n check and the build, then packs dist
       - run: npm run zip
+      - run: npm run smoke
 
       - uses: actions/upload-artifact@v4
         with:
           name: package
-          path: release/northstar-${{ steps.version.outputs.version }}.zip
+          path: |
+            release/northstar-${{ steps.version.outputs.version }}.zip
+            release/notes.md
           if-no-files-found: error
 
   github-release:
@@ -73,9 +89,10 @@ jobs:
         run: |
           if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "northstar-$VERSION.zip" --clobber -R "$GITHUB_REPOSITORY"
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md -R "$GITHUB_REPOSITORY"
           else
             gh release create "$GITHUB_REF_NAME" "northstar-$VERSION.zip" -R "$GITHUB_REPOSITORY" \
-              --title "Northstar $VERSION" --generate-notes --verify-tag
+              --title "Northstar $VERSION" --notes-file notes.md --verify-tag
           fi
 
   chrome-web-store:

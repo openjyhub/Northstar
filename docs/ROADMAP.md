@@ -11,27 +11,38 @@ Ideas and votes are welcome: open a [feature request](https://github.com/openjyh
 - **Fast.** A new tab opens hundreds of times a day; it must never feel slow.
 - **Optional AI.** Every feature works without AI; AI only uses the provider the user configures.
 
-## Now: 0.1.x — stable first release
+## Done: 0.1.x — stable first release
 
 - [x] Library: search, health check (dead links, duplicates, redirects, affiliate links), dormant bookmarks, safe trash
 - [x] Radar: topics, 80+ built-in sources, security news on the home page, OPML
 - [x] Inbox: save from any page, triage one item at a time
 - [x] Optional AI: OpenAI- and Anthropic-compatible APIs, Chrome built-in AI
 - [x] 9 languages, Chrome sync for settings, topics and sources
-- [ ] Fix issues from store review and early feedback
-- [ ] End-to-end smoke test in CI (load the extension, open every view, fail on errors)
-- [ ] Automated Chrome Web Store releases from version tags ([docs/releasing.md](releasing.md))
+- [x] End-to-end smoke test in CI (load the extension, open every view, fail on errors)
+- [x] Built-in help and user guide
+- [x] Automated Chrome Web Store releases from version tags ([docs/releasing.md](releasing.md))
 
-## Next: 0.2 — less noise, more signal
+## Now: 0.2 — less noise, more signal
 
-- [ ] Group reports of the same story across sources in Radar ("+3 more reports")
-- [ ] Learn from what you open: adjust topic and source weight, and show why an item is recommended
-- [ ] Optional daily limit for "For you", so the feed can be finished
+**0.2.0 — a quieter Radar**
+
+- [x] Group reports of the same story across sources in Radar ("+3 more reports")
+- [x] Optional daily limit for "For you", so the feed can be finished
+- [x] Focus mode: hide Radar and security news with one click
+
+**0.2.1 — security that fits your stack**
+
 - [ ] Security watchlist: list your stack (e.g. nginx, GitLab, Fortinet) and highlight matching vulnerabilities
 - [ ] CVE context: CISA KEV (known exploited) and EPSS badges
+
+**0.2.2 — inbox and transparency**
+
 - [ ] Inbox: reminders for items saved but never read, bulk archive, export to Markdown
 - [ ] Network activity log in Settings: every outgoing request, its site and purpose
-- [ ] Focus mode: hide Radar and security news with one click
+
+**0.2.3 — learns from you**
+
+- [ ] Learn from what you open: adjust topic and source weight, and show why an item is recommended (optional, resettable, stays on your device)
 
 ## Later: 0.3 — find it again
 

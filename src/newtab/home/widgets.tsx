@@ -8,6 +8,8 @@ import { isArchived } from '../../lib/bookmarks';
 import type { HistoryInfo } from '../../lib/bookmarks';
 import { fmt, getLocale, relTime, t } from '../../i18n';
 import { Favicon, Icon, IconBtn, Markdown, Spinner, modal, Btn } from '../components/ui';
+import { isRead, type Story } from '../../lib/feeds/stories';
+import { Reports, hideStory, markRead } from '../feed';
 import { addToInbox, deleteBookmark, ensureOrigins, linkProps, saveAsBookmark, togglePin, usage, useLib } from '../state';
 
 /** Stable hue derived from the domain, used for the color block when there is no image */
@@ -112,14 +114,10 @@ export function Shortcuts({ max }: { max: number }) {
 }
 
 /* ---------------- Radar cards ---------------- */
-async function markRead(id: string) {
-  await store.update('feedState', s => ({ ...s, read: { ...s.read, [id]: Date.now() } }));
+export function showSummary(it: FeedItem, onRead: () => void) {
+  return modal<null>(close => <SummaryPanel it={it} onRead={onRead} close={() => close(null)} />);
 }
-
-export function showSummary(it: FeedItem) {
-  return modal<null>(close => <SummaryPanel it={it} close={() => close(null)} />);
-}
-function SummaryPanel({ it, close }: { it: FeedItem; close: () => void }) {
+function SummaryPanel({ it, onRead, close }: { it: FeedItem; onRead: () => void; close: () => void }) {
   const [text, setText] = useState<string | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -136,19 +134,20 @@ function SummaryPanel({ it, close }: { it: FeedItem; close: () => void }) {
       <div class="ai-box">{text ? <Markdown text={text} /> : err ? <span class="c-bad">{err}</span> : <><Spinner /> {t('正在阅读并总结…', 'Reading and summarizing…')}</>}</div>
       <div class="modal-actions">
         <Btn onClick={close}>{t('关闭', 'Close')}</Btn>
-        <a class="btn btn-primary" {...linkProps(it.url, undefined, () => { markRead(it.id); close(); })}>{t('打开原文', 'Open article')}</a>
+        <a class="btn btn-primary" {...linkProps(it.url, undefined, () => { onRead(); close(); })}>{t('打开原文', 'Open article')}</a>
       </div>
     </div>
   );
 }
 
-export function FeedCard({ it, featured, read }: { it: FeedItem; featured?: boolean; read?: boolean }) {
+export function FeedCard({ story, featured, read }: { story: Story; featured?: boolean; read?: boolean }) {
   const { lib } = useLib();
+  const { it, dups } = story;
+  const onRead = () => markRead(story);
   const [imgOk, setImgOk] = useState(true);
   const host = hostOf(it.url);
   const summary = it.summary ? (/[<&]/.test(it.summary) ? stripHtml(it.summary) : it.summary) : '';
-  const hide = () => store.update('feedState', s => ({ ...s, hidden: { ...s.hidden, [it.id]: Date.now() } }));
-  const open = linkProps(it.url, undefined, () => markRead(it.id));
+  const open = linkProps(it.url, undefined, onRead);
   return (
     <article class={`fcard ${featured ? 'featured' : ''} ${read ? 'read' : ''} ${it.image && imgOk ? '' : 'noimg'}`} style={{ '--h': hueOf(host) } as Record<string, number>} tabIndex={-1} data-krow>
       {it.image && imgOk
@@ -160,24 +159,25 @@ export function FeedCard({ it, featured, read }: { it: FeedItem; featured?: bool
         {summary && <p class="fcard-sum">{summary}</p>}
         <div class="fcard-meta">
           {it.points ? <span><Icon name="arrowUp" size={12} /> {it.points}</span> : null}
-          {it.commentsUrl ? <a {...linkProps(it.commentsUrl, undefined, () => markRead(it.id))}><Icon name="comment" size={12} /> {it.comments ?? ''}</a> : null}
+          {it.commentsUrl ? <a {...linkProps(it.commentsUrl, undefined, onRead)}><Icon name="comment" size={12} /> {it.comments ?? ''}</a> : null}
           {it.matched.slice(0, 2).map(m => <span class="chip">{m}</span>)}
+          <Reports dups={dups} onRead={onRead} />
         </div>
       </div>
       <div class="fcard-acts">
-        <IconBtn icon="sparkle" title={t('AI 摘要', 'AI summary')} onClick={() => showSummary(it)} act="ai" />
+        <IconBtn icon="sparkle" title={t('AI 摘要', 'AI summary')} onClick={() => showSummary(it, onRead)} act="ai" />
         <IconBtn icon="inbox" title={t('稍后读', 'Read later')} onClick={() => addToInbox(it.url, it.title, 'feed')} act="inbox" />
         {lib && <IconBtn icon="bookmark" title={t('存为书签', 'Bookmark')} onClick={() => saveAsBookmark(lib, it.url, it.title)} act="pin" />}
-        <IconBtn icon="eyeoff" title={t('不感兴趣', 'Hide')} onClick={hide} act="del" />
+        <IconBtn icon="eyeoff" title={t('不感兴趣', 'Hide')} onClick={() => hideStory(story)} act="del" />
       </div>
     </article>
   );
 }
 
-export function FeedGrid({ items, featuredFirst = true, dense }: { items: FeedItem[]; featuredFirst?: boolean; dense?: boolean }) {
+export function FeedGrid({ items, featuredFirst = true, dense }: { items: Story[]; featuredFirst?: boolean; dense?: boolean }) {
   const st = store.useStored('feedState');
   // Put an item with an image in the featured slot
-  const first = featuredFirst ? items.findIndex(x => x.image) : -1;
+  const first = featuredFirst ? items.findIndex(x => x.it.image) : -1;
   const ordered = first > 0 ? [items[first], ...items.filter((_, i) => i !== first)] : items;
   const ref = useRef<HTMLDivElement>(null);
   // Masonry: set each card's row span from its real height (2px grid rows), packed with dense
@@ -194,13 +194,14 @@ export function FeedGrid({ items, featuredFirst = true, dense }: { items: FeedIt
     layout();
     const ro = new ResizeObserver(() => requestAnimationFrame(layout));
     ro.observe(grid);
+    for (const el of Array.from(grid.children)) ro.observe(el); // a card grows when its reports are expanded
     const imgs = Array.from(grid.querySelectorAll('img'));
     imgs.forEach(img => img.addEventListener('load', layout));
     return () => { ro.disconnect(); imgs.forEach(img => img.removeEventListener('load', layout)); };
-  }, [ordered.map(x => x.id).join('|'), st.read]);
+  }, [ordered.map(x => x.it.id).join('|'), st.read]);
   return (
     <div class={`fgrid ${dense ? 'dense' : ''}`} ref={ref}>
-      {ordered.map((it, i) => <FeedCard key={it.id} it={it} featured={featuredFirst && i === 0} read={!!st.read[it.id]} />)}
+      {ordered.map((it, i) => <FeedCard key={it.it.id} story={it} featured={featuredFirst && i === 0} read={isRead(it, st.read)} />)}
     </div>
   );
 }

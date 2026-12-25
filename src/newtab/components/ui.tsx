@@ -35,6 +35,7 @@ const P: Record<string, string> = {
   move: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',
   pulse: 'M3 12h4l3-8 4 16 3-8h4',
   undo: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4',
+  focus: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   keyboard: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10',
 };
 
