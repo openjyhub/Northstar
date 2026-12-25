@@ -330,8 +330,11 @@ a.row-title:hover { color: var(--accent-text); }
 .radio-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 12px 0 16px; }
 .radio-card { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-elev); cursor: pointer; }
 .radio-card.on { border-color: var(--accent); background: var(--accent-soft); }
-.prose ul { padding-left: 20px; }
+.prose ul, .prose ol { padding-left: 20px; }
 .prose li { margin: 6px 0; }
+.faq { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; }
+.faq p { margin: 6px 0 2px; color: var(--text-2); }
 
 /* ---------- Onboarding ---------- */
 .onboarding { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; background: radial-gradient(ellipse at top, var(--accent-soft), var(--bg) 60%); }
