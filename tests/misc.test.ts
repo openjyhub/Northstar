@@ -41,6 +41,11 @@ describe('toOpml', () => {
       ['A & B', 'https://a.test/feed'], ['Single', 'https://b.test/rss'], ['c.test', 'https://c.test/atom'],
     ]);
   });
+  it('ignores nested, spliced and unclosed comments', () => {
+    const o = (h: string) => `<outline xmlUrl="https://${h}.test/feed"/>`;
+    const opml = `<opml><body>${o('a')}<!-- x <!-- ${o('no1')} -->${o('b')}<!-<!-- x -->- ${o('c')} --><!-- ${o('no2')}`;
+    expect(fromOpml(opml).map(s => s.name)).toEqual(['a.test', 'b.test', 'c.test']);
+  });
   it('round-trips its own export and rejects non-OPML text', () => {
     const src: SourceConfig = { id: 'x', type: 'rss', name: 'A & "B" <x>', enabled: true, filter: false, params: { url: 'https://a.test/feed?x=1&y=2' } };
     const [back] = fromOpml(toOpml([src]).xml);

@@ -23,7 +23,9 @@ To retry a failed run, open **Actions → Release → Run workflow** and pick th
 
 All values live in the repository settings, never in the code.
 
-**Settings → Environments → `chrome-web-store`** (created by the first run; or create it yourself and limit deployment to tags matching `v*`):
+Add the variables at repository level under **Settings → Secrets and variables → Actions → Variables**. `CWS_EXTENSION_ID` must be there: the job condition is evaluated before the environment is loaded, so an environment-level value is not seen and the store job is skipped.
+
+Add the secrets at repository level too, or under **Settings → Environments → `chrome-web-store`** (created by the first run; or create it yourself and limit deployment to tags matching `v*`).
 
 | Kind | Name | Value |
 |---|---|---|
@@ -33,8 +35,6 @@ All values live in the repository settings, never in the code.
 | Secret | `CWS_CLIENT_ID` | OAuth client ID |
 | Secret | `CWS_CLIENT_SECRET` | OAuth client secret |
 | Secret | `CWS_REFRESH_TOKEN` | OAuth refresh token with the `https://www.googleapis.com/auth/chromewebstore` scope |
-
-Variables and secrets can also be set at repository level; environment values take precedence.
 
 ## One-time setup
 

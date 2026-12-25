@@ -29,12 +29,19 @@ function attrs(tag: string): Record<string, string> {
   return out;
 }
 
+/** Drop XML comments; an unclosed one runs to the end. Joined with a space so the remaining pieces cannot form a new comment */
+const dropComments = (text: string) => text.split('<!--').map((part, i) => {
+  if (!i) return part;
+  const end = part.indexOf('-->');
+  return end < 0 ? '' : part.slice(end + 3);
+}).join(' ');
+
 /** Parse OPML as plain text (no DOM). Nested folders are flattened; only http(s) feed URLs are kept */
 export function fromOpml(text: string): SourceConfig[] {
   if (!/<opml[\s>]/i.test(text)) throw new Error('Not a valid OPML file');
   const seen = new Set<string>();
   const out: SourceConfig[] = [];
-  for (const m of text.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<outline\b([^>]*)>/gi)) {
+  for (const m of dropComments(text).matchAll(/<outline\b([^>]*)>/gi)) {
     const a = attrs(m[1]);
     const url = (a.xmlurl || '').trim();
     if (!isWebUrl(url) || seen.has(url)) continue;

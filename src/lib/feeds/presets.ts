@@ -1,5 +1,5 @@
 import type { SourceConfig, SourceType, Topic } from '../types';
-import { t } from '../../i18n';
+import { getLocale, readsChinese, t } from '../../i18n';
 
 export interface SourcePreset {
   key: string;
@@ -245,8 +245,39 @@ export const FEED_URL_FIXES: Record<string, string | { url: string; name: string
 /** Security sources (the home "Security" section includes everything from these) */
 export const SECURITY_SOURCE_KEYS = new Set(SOURCE_PACKS.filter(p => ['security', 'sec-news', 'cn-sec'].includes(p.key)).flatMap(p => p.sources.map(x => x.key)));
 
+/** Latin names for sources whose own name is in another script */
+const LATIN_NAMES: Record<string, string> = {
+  woshipm: 'Woshipm', ifanr: 'ifanr', appinn: 'Appinn',
+  'v2ex-hot': 'V2EX Hot', ruanyf: 'Ruan Yifeng', sspai: 'sspai', oschina: 'OSChina', cnblogs: 'cnblogs', '36kr': '36Kr',
+  'infoq-cn': 'InfoQ China', qbitai: 'QbitAI', leiphone: 'Leiphone', geekpark: 'GeekPark', 'meituan-tech': 'Meituan Tech',
+  xianzhi: 'Xianzhi', anquanke: 'Anquanke', nsfocus: 'NSFOCUS Blog', 'seebug-paper': 'Knownsec 404 Paper', 'qax-xlab': 'Qianxin XLab',
+  'hatena-it': 'Hatena Bookmark IT', yozm: 'Yozm IT',
+};
+const CHINESE_PACKS = ['cn', 'cn-ai', 'cn-sec'];
+/** Chinese-language sources that sit in a mixed pack */
+const CHINESE_IN_MIXED = new Set(['woshipm', 'ifanr', 'appinn']);
+const CHINESE_KEYS = new Set([...CHINESE_IN_MIXED, ...SOURCE_PACKS.filter(p => CHINESE_PACKS.includes(p.key)).flatMap(p => p.sources.map(x => x.key))]);
+
+/** Source name for the current UI language: the original for its readers, otherwise a Latin name; Chinese sources are marked as such */
+export function presetLabel(p: SourcePreset): string {
+  if (CHINESE_KEYS.has(p.key)) return readsChinese() ? p.name : `${LATIN_NAMES[p.key] ?? p.name} (${t('中文', 'Chinese')})`;
+  const native = { 'hatena-it': 'ja', yozm: 'ko' }[p.key];
+  return native && native !== getLocale() ? LATIN_NAMES[p.key] : p.name;
+}
+
+/** Packs in display order. For people who don't read Chinese, Chinese sources are kept out of mixed packs and listed last. */
+export function sourcePacks(): SourcePack[] {
+  if (readsChinese()) return SOURCE_PACKS;
+  const moved = SOURCE_PACKS.flatMap(p => p.sources.filter(x => CHINESE_IN_MIXED.has(x.key)));
+  const chinese = SOURCE_PACKS.filter(p => CHINESE_PACKS.includes(p.key))
+    .map(p => (p.key === 'cn' ? { ...p, sources: [...p.sources, ...moved] } : p));
+  const rest = SOURCE_PACKS.filter(p => !CHINESE_PACKS.includes(p.key))
+    .map(p => ({ ...p, sources: p.sources.filter(x => !CHINESE_IN_MIXED.has(x.key)) }));
+  return [...rest, ...chinese];
+}
+
 export function presetToSource(p: SourcePreset): SourceConfig {
-  return { id: p.key, type: p.type, name: p.name, params: { ...p.params }, filter: p.filter, enabled: true };
+  return { id: p.key, type: p.type, name: presetLabel(p), params: { ...p.params }, filter: p.filter, enabled: true };
 }
 
 /** Topic catalog: used to infer interests from bookmarks and offered as optional topics */
@@ -299,6 +330,15 @@ export const topicAliases = (id: string): string[] => ZH_ALIASES.get(id) || [];
 
 /** Topic name in the current UI language */
 export const topicLabel = (d: TopicDef): string => t(d.zh || d.name, d.name);
+
+const ZH_KEYWORDS = new Map(TOPIC_CATALOG.map(d => [d.id, new Set(d.keywords.filter(k => /\p{Script=Han}/u.test(k)))]));
+/** Built-in Chinese keywords of a topic that are not shown in the current UI language; they still take part in matching */
+export const hiddenKeywords = (tp: { id: string; keywords: string[] }): string[] =>
+  readsChinese() ? [] : tp.keywords.filter(k => ZH_KEYWORDS.get(tp.id)?.has(k));
+export const visibleKeywords = (tp: { id: string; keywords: string[] }): string[] => {
+  const hidden = new Set(hiddenKeywords(tp));
+  return tp.keywords.filter(k => !hidden.has(k));
+};
 
 export function topicFromDef(d: TopicDef): Topic {
   return { id: d.id, name: topicLabel(d), keywords: d.keywords, enabled: true };

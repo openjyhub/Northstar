@@ -19,6 +19,8 @@
 
 **进阶玩法**（设置 → 高级 / 数据）：OPML 导入导出、主题与信息源包分享、单个信息源的包含/排除正则与最低热度、可改键的列表快捷键、主题色、紧凑密度、自定义 CSS、通过 Chrome 账号跨设备同步（API Key 永不同步）。
 
+第一次使用？请看[使用手册](docs/guide.zh-CN.md)。
+
 ## 键盘快捷键
 
 按 `?` 随时查看。`Alt+1…5` 切换页面；列表里 `j/k` 上下移动、`Enter` 打开、`x` 选中、`p` 置顶、`e` 编辑、`m` 移动、`a` 归档、`#` 删除；整理模式 `1/2/3` 存入/归档/删除、`K` 保留、`→` 跳过。
@@ -27,7 +29,11 @@
 
 新标签页装好即生效。若希望启动浏览器和点「主页」按钮也打开 Northstar：设置 → 常规 → 设为浏览器首页，按两步指引操作（启动时「打开新标签页」、主页按钮选「新标签页」）。
 
-## 安装（开发版）
+## 安装
+
+从 [Chrome 应用商店](https://chromewebstore.google.com/detail/mcmodfaliemeeamaagejjnfnnnjochbd) 安装，然后打开新标签页；Chrome 询问是否保留更改时，选择保留。
+
+### 开发版
 
 ```bash
 npm install
@@ -47,7 +53,7 @@ npm test             # 单元测试
 npm run zip          # 生成 release/northstar-<version>.zip，上传 Chrome Web Store
 ```
 
-上架前需要准备：隐私政策页面（可直接用设置 → 隐私与帮助中的说明）、商店截图、每项权限的用途说明（见下表）。
+推送版本标签后，会自动打包、创建 GitHub Release 并提交到 Chrome 应用商店，详见 [docs/releasing.md](docs/releasing.md)（英文）。
 
 ## 权限说明
 

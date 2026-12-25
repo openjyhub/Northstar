@@ -3,7 +3,7 @@ import * as store from '../../lib/storage';
 import { REPO_URL } from '../../lib/config';
 import type { AIProvider, Settings as S, SourceConfig, SourceType, Topic } from '../../lib/types';
 import { ADAPTERS } from '../../lib/feeds/adapters';
-import { SOURCE_PACKS, TOPIC_CATALOG, presetToSource, topicFromDef, topicLabel } from '../../lib/feeds/presets';
+import { TOPIC_CATALOG, hiddenKeywords, presetLabel, presetToSource, sourcePacks, topicFromDef, topicLabel, visibleKeywords } from '../../lib/feeds/presets';
 import { rescoreAll, sourceOrigins } from '../../lib/feeds/engine';
 import { bookmarkedRepos, suggestInterests } from '../../lib/interests';
 import { DEFAULT_PROMPTS, chromeAIStatus, complete } from '../../lib/ai';
@@ -15,6 +15,7 @@ import { Btn, Icon, IconBtn, Spinner, Tabs, confirmDialog, formDialog, modal, to
 import { ensureOrigins, go, useLib } from '../state';
 import { ENGINES, suggestOrigin } from '../../lib/search';
 import { grantSourcePermissions } from './Radar';
+import { Help } from './Help';
 import { DEFAULT_KEYS, LIST_ACTIONS, actionLabel, type ListAction } from '../keyboard';
 import { fromOpml, toOpml } from '../../lib/feeds/opml';
 import { enableSync, pushSync } from '../../lib/sync';
@@ -220,11 +221,11 @@ function Topics() {
   const edit = async (tp?: Topic) => {
     const v = await formDialog(tp ? t('编辑主题', 'Edit topic') : t('新建主题', 'New topic'), [
       { name: 'name', label: t('名称', 'Name'), value: tp?.name, required: true },
-      { name: 'keywords', label: t('关键词（逗号或换行分隔，不区分大小写）', 'Keywords (comma or newline separated)'), value: tp?.keywords.join(', '), multiline: true, required: true },
+      { name: 'keywords', label: t('关键词（逗号或换行分隔，不区分大小写）', 'Keywords (comma or newline separated)'), value: tp && visibleKeywords(tp).join(', '), multiline: true, required: true },
     ]);
     if (!v) return;
     const kw = v.keywords.split(/[,\n，]/).map(x => x.trim()).filter(Boolean);
-    if (tp) save(topics.map(x => (x.id === tp.id ? { ...x, name: v.name, keywords: kw } : x)));
+    if (tp) save(topics.map(x => (x.id === tp.id ? { ...x, name: v.name, keywords: [...new Set([...kw, ...hiddenKeywords(tp)])] } : x)));
     else save([...topics, { id: uid(), name: v.name, keywords: kw, enabled: true }]);
   };
   const have = new Set(topics.map(x => x.id));
@@ -235,7 +236,7 @@ function Topics() {
         {topics.map(tp => (
           <div class={`topic ${tp.enabled ? '' : 'off'}`}>
             <label class="chk"><input type="checkbox" checked={tp.enabled} onChange={() => save(topics.map(x => (x.id === tp.id ? { ...x, enabled: !x.enabled } : x)))} /> <b>{tp.name}</b></label>
-            <span class="muted small kw">{tp.keywords.join(', ')}</span>
+            <span class="muted small kw">{visibleKeywords(tp).join(', ')}</span>
             <IconBtn icon="edit" title={t('编辑', 'Edit')} onClick={() => edit(tp)} />
             <IconBtn icon="trash" title={t('删除', 'Delete')} onClick={() => save(topics.filter(x => x.id !== tp.id))} />
           </div>
@@ -261,7 +262,7 @@ function Topics() {
           <h4>{t('更多主题', 'More topics')}</h4>
           <div class="chips">
             {TOPIC_CATALOG.filter(d => !have.has(d.id) && !suggestions.some(x => x.def.id === d.id)).map(d => (
-              <button type="button" class="chip-btn" title={d.keywords.join(', ')} onClick={() => save([...topics, topicFromDef(d)])}>+ {topicLabel(d)}</button>
+              <button type="button" class="chip-btn" title={visibleKeywords(d).join(', ')} onClick={() => save([...topics, topicFromDef(d)])}>+ {topicLabel(d)}</button>
             ))}
           </div>
         </>
@@ -385,7 +386,7 @@ function Sources() {
 
       <h4>{t('预设包', 'Source packs')}</h4>
       <div class="packs">
-        {SOURCE_PACKS.map(p => {
+        {sourcePacks().map(p => {
           const missing = p.sources.filter(s => !have.has(s.key));
           return (
             <div class="pack">
@@ -396,7 +397,7 @@ function Sources() {
               <div class="chips">
                 {p.sources.map(s => (
                   <button type="button" class={`chip-btn ${have.has(s.key) ? 'on' : ''}`} disabled={have.has(s.key)} onClick={() => add([presetToSource(s)])}>
-                    {have.has(s.key) ? '✓' : '+'} {s.name}
+                    {have.has(s.key) ? '✓' : '+'} {presetLabel(s)}
                   </button>
                 ))}
               </div>
@@ -656,6 +657,7 @@ function About() {
   const meta = store.useStored('feedMeta');
   return (
     <div class="set-sec prose">
+      <Help />
       <h4>{t('隐私', 'Privacy')}</h4>
       <ul>
         <li>{t('本地优先：书签、收件箱、阅读记录、设置都只保存在你的浏览器中，没有账号、没有服务器、没有统计。', 'Local-first: bookmarks, inbox, reading state and settings stay in your browser. No account, no server, no analytics.')}</li>

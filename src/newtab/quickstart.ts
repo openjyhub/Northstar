@@ -1,6 +1,6 @@
 // Sensible out-of-the-box choices, shared by onboarding and the "Turn on Radar" shortcut
 import * as store from '../lib/storage';
-import { SOURCE_PACKS, TOPIC_CATALOG, presetToSource, topicFromDef } from '../lib/feeds/presets';
+import { SOURCE_PACKS, TOPIC_CATALOG, presetToSource, sourcePacks, topicFromDef } from '../lib/feeds/presets';
 import { refreshFeeds, sourceOrigins } from '../lib/feeds/engine';
 import { getLocale, readsChinese } from '../i18n';
 import { ensureOrigins } from './state';
@@ -34,7 +34,7 @@ export async function enableRadar(): Promise<boolean> {
   let sources = await store.get('sources');
   if (!sources.length) {
     const packs = defaultPacks(new Set(topics.map(x => x.id)));
-    sources = SOURCE_PACKS.filter(p => packs.has(p.key)).flatMap(p => p.sources.map(presetToSource));
+    sources = sourcePacks().filter(p => packs.has(p.key)).flatMap(p => p.sources.map(presetToSource));
     await store.set('sources', sources);
   }
   const origins = [...new Set(sources.filter(x => x.enabled).flatMap(sourceOrigins))];

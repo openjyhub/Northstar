@@ -1,7 +1,7 @@
 {
   "name": "northstar",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local-first new tab: bookmarks, a personal tech & security radar and a read-later inbox, with optional AI.",
   "license": "MIT",
   "type": "module",

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import * as store from '../../lib/storage';
 import type { AIProvider, SourceConfig } from '../../lib/types';
-import { SOURCE_PACKS, TOPIC_CATALOG, presetToSource, topicFromDef, topicLabel } from '../../lib/feeds/presets';
+import { TOPIC_CATALOG, presetToSource, sourcePacks, topicFromDef, topicLabel } from '../../lib/feeds/presets';
 import { refreshFeeds, sourceOrigins } from '../../lib/feeds/engine';
 import { bookmarkedRepos, suggestInterests } from '../../lib/interests';
 import { L, fmt, readsChinese, t } from '../../i18n';
@@ -29,7 +29,7 @@ export function Onboarding() {
 
   const finish = async () => {
     setBusy(true);
-    const sources: SourceConfig[] = SOURCE_PACKS.filter(p => packSel.has(p.key)).flatMap(p => p.sources.map(presetToSource));
+    const sources: SourceConfig[] = sourcePacks().filter(p => packSel.has(p.key)).flatMap(p => p.sources.map(presetToSource));
     if (watchRepos && repos.length) {
       sources.push({ id: 'gh-bookmarked', type: 'github-releases', name: t('我收藏的 GitHub 仓库', 'My bookmarked repos'), params: { repos: repos.slice(0, 30).map(r => r.repo).join('\n') }, enabled: true, filter: false });
     }
@@ -79,7 +79,7 @@ export function Onboarding() {
     <div class="ob-step">
       <h2>{t('从哪里获取信息？', 'Where should news come from?')}</h2>
       <div class="packs">
-        {SOURCE_PACKS.map(p => (
+        {sourcePacks().map(p => (
           <label class={`pack sel ${packSel.has(p.key) ? 'on' : ''}`}>
             <input type="checkbox" checked={packSel.has(p.key)} onChange={() => setPacks(toggle(packSel, p.key))} />
             <div><b>{L(p.name)}</b><div class="muted small">{L(p.desc)}</div></div>
