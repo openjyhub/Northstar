@@ -626,5 +626,15 @@
   "Use the first option in Settings → General. By default Northstar follows your browser language.": "「設定 → 一般」の一番上の項目で選びます。初期設定ではブラウザの言語に従います。",
   "What each page does": "各ページの役割",
   "Why does Northstar ask for access to websites?": "なぜサイトへのアクセス許可が必要ですか？",
-  "Why is Radar empty?": "レーダーが空なのはなぜですか？"
+  "Why is Radar empty?": "レーダーが空なのはなぜですか？",
+  "{a} of {b} read today": "今日 {a}/{b} 件を既読",
+  "{n} a day": "1 日 {n} 件",
+  "+1 more report": "他 1 件の記事",
+  "Daily limit for “For you”": "「あなたへのおすすめ」の 1 日の上限",
+  "Exit focus mode": "集中モードを終了",
+  "Focus mode": "集中モード",
+  "Focus mode: hide Radar and security news": "集中モード：レーダーとセキュリティニュースを非表示",
+  "No limit": "制限なし",
+  "Picks only the top stories each day, so you can finish the feed. The rest stays under All.": "毎日注目の記事だけを選ぶので、最後まで読み切れます。残りは「すべて」で見られます。",
+  "You're all caught up for today.": "今日のおすすめはすべて読み終わりました。"
 }

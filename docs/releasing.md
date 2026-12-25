@@ -3,19 +3,25 @@
 Releases are cut by pushing a version tag. `.github/workflows/release.yml` then:
 
 1. Checks that the tag, `public/manifest.json` and `package.json` carry the same version.
-2. Runs the audit, the i18n check and the build, and packs `release/northstar-<version>.zip`.
-3. Creates a GitHub Release with the zip attached.
-4. Uploads the zip to the Chrome Web Store and submits it for review (skipped until the store is configured).
+2. Takes the release notes from the matching section of `CHANGELOG.md`, and stops if there is none.
+3. Runs the audit, the unit tests, the i18n check, the build and the smoke test, and packs `release/northstar-<version>.zip`.
+4. Creates a GitHub Release with the notes and the zip.
+5. Uploads the zip to the Chrome Web Store and submits it for review (skipped until the store is configured).
 
 ## Cutting a release
 
 ```sh
 # 1. Bump "version" in public/manifest.json and package.json, e.g. 0.2.0
-# 2. Commit, tag and push
+# 2. Add a "## 0.2.0" section to CHANGELOG.md (preview: node scripts/release-notes.mjs)
+# 3. Commit, tag and push
 git commit -am "chore: release 0.2.0"
 git tag v0.2.0
 git push origin main v0.2.0
 ```
+
+Wait until the previous version has passed store review before pushing the next tag: the store may reject an upload while a review is pending.
+
+Release notes list only what users notice, one line each, under `✨ Features`, `🐛 Fixes` and `⚠️ Breaking changes`. Leave out empty headings.
 
 To retry a failed run, open **Actions → Release → Run workflow** and pick the tag as the ref.
 

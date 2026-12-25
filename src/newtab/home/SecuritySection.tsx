@@ -4,6 +4,7 @@ import { buildSecurityFeed, type SecCat } from '../../lib/feeds/security';
 import { fmt, relTime, t } from '../../i18n';
 import { Favicon } from '../components/ui';
 import { linkProps } from '../state';
+import { Reports } from '../feed';
 import { SectionHead, hideSection } from './widgets';
 
 const CAT_LABEL = (): Record<SecCat, string> => ({
@@ -26,9 +27,8 @@ export function SecuritySection({ limit = 8 }: { limit?: number }) {
   const [cat, setCat] = useState<SecCat | 'all'>('all');
   const [more, setMore] = useState(false);
   const [showVictims, setShowVictims] = useState(false);
-  const [openDups, setOpenDups] = useState<string | null>(null);
   const { rows, victims, counts } = useMemo(() => buildSecurityFeed(items, topics, state.hidden), [items, topics, state.hidden]);
-  if (s.homeHidden.includes('security') || (!rows.length && !victims.length)) return null;
+  if (s.focus || s.homeHidden.includes('security') || (!rows.length && !victims.length)) return null;
 
   const labels = CAT_LABEL();
   const shown = cat === 'all' ? rows : rows.filter(r => r.cats.includes(cat));
@@ -68,7 +68,7 @@ export function SecuritySection({ limit = 8 }: { limit?: number }) {
           </div>
         )}
         {list.map(({ it, cats, cves, dups }) => (
-          <div class={`sec-row ${state.read[it.id] ? 'read' : ''}`} data-krow tabIndex={-1}>
+          <div key={it.id} class={`sec-row ${state.read[it.id] ? 'read' : ''}`} data-krow tabIndex={-1}>
             <span class={`sec-tag c-${cats[0] || 'other'}`}>{cats[0] ? labels[cats[0]] : t('资讯', 'News')}</span>
             <div class="sec-main">
               <a class="sec-title" title={it.summary || it.title} {...linkProps(it.url, undefined, () => markRead(it.id))}>{it.title}</a>
@@ -76,17 +76,8 @@ export function SecuritySection({ limit = 8 }: { limit?: number }) {
                 <Favicon url={it.url} size={12} /> {it.sourceNames[0]} · {relTime(it.publishedAt)}
                 {cats.slice(1).map(c => <span class={`sec-mini c-${c}`}>{labels[c]}</span>)}
                 {cves.map(c => <a class="sec-cve" title={t('在 NVD 查看', 'View on NVD')} {...linkProps(`https://nvd.nist.gov/vuln/detail/${c}`)}>{c}</a>)}
-                {dups.length > 0 && (
-                  <button type="button" class="sec-dups" aria-expanded={openDups === it.id} onClick={() => setOpenDups(openDups === it.id ? null : it.id)}>
-                    {fmt(t('另有 {n} 篇报道', '+{n} more reports'), { n: dups.length })} {openDups === it.id ? '▴' : '▾'}
-                  </button>
-                )}
+                <Reports dups={dups} onRead={d => markRead(d.id)} />
               </div>
-              {openDups === it.id && (
-                <div class="sec-duplist">
-                  {dups.map(d => <a {...linkProps(d.url, undefined, () => markRead(d.id))}>{d.title}<span class="muted"> · {d.sourceNames[0]} · {relTime(d.publishedAt)}</span></a>)}
-                </div>
-              )}
             </div>
           </div>
         ))}

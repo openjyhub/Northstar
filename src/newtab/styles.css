@@ -644,3 +644,11 @@ textarea.input.mono { font-size: 12px; }
 [data-density="compact"] .row-meta { margin-top: 0; }
 [data-density="compact"] .fcard { gap: 4px; }
 [data-density="compact"] .set-row { padding: 6px 0; }
+
+/* ---------- Stories, daily limit, focus mode ---------- */
+.row-meta .sec-duplist, .fcard-meta .sec-duplist, .sec-meta .sec-duplist { flex-basis: 100%; min-width: 0; }
+.caught-up .as-btn { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.daily-count { margin: 0 2px 10px; }
+.focus-btn { margin-left: auto; }
+.focus-btn.on { background: var(--accent-soft); color: var(--accent-text); }
+.focus-btn + .kbd-help { margin-left: -16px; }

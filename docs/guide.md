@@ -16,6 +16,7 @@ If you skipped setup, use **Turn on Radar** on the home page, or **Settings → 
 
 - **Search**: type anywhere on the page. Enter searches the web with your browser's default engine; `↑` `↓` select matching bookmarks, open tabs and history. You can choose another engine in **Settings → General**.
 - **Layouts**: switch between minimal, standard and full at the top right.
+- **Focus mode**: the button at the right of the top bar hides Radar and security news on the home page. Click it again to bring them back.
 - **Startup and Home button**: to see Northstar there too, follow **Settings → General → Use as your browser home page**.
 
 ## Radar
@@ -24,6 +25,8 @@ Radar collects items from the sources you subscribe to and ranks them by your to
 
 - **Topics** (**Settings → Topics**): each topic is a list of keywords. Add your own, or mute words you never want to see.
 - **Sources** (**Settings → Sources**): add a ready-made pack, a single source, or any RSS/Atom feed. You can also follow releases of the GitHub repositories in your bookmarks, and import or export OPML.
+- **Same story, several sources**: reports of one event are shown once. Click **+3 more reports** to see the others.
+- **Daily limit** (**Settings → General**): pick 10 to 50 top stories a day for **For you**. The selection stays the same all day, so you can finish it; everything else is still under **All**.
 - **Relevant only** hides items that match none of your topics.
 - **Daily briefing** summarizes the best items. It needs AI.
 

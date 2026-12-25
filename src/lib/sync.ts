@@ -15,7 +15,7 @@ const CHUNK = 7000;
 const PREFIX = 'tm_sync_';
 const META = 'tm_sync_meta';
 /** Device-local settings that must not travel */
-const LOCAL_ONLY: (keyof Settings)[] = ['syncEnabled', 'onboarded', 'dismissedTips'];
+const LOCAL_ONLY: (keyof Settings)[] = ['syncEnabled', 'onboarded', 'dismissedTips', 'focus'];
 
 function strip(s: Settings): Partial<Settings> {
   const out: Partial<Settings> = { ...s, ai: { ...s.ai, anthropicKey: '', openaiKey: '' } };

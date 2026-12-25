@@ -43,7 +43,7 @@
   "AI summary": "AI 摘要",
   "AI tools & apps": "AI 工具／應用",
   "AI will suggest the best existing folder for these {n} bookmarks. Nothing moves until you confirm.": "AI 會為這 {n} 個書籤在你現有的資料夾中挑選最合適的位置，你確認後才會移動。",
-  "All": "全選",
+  "All": "全部",
   "All clean": "很乾淨",
   "All done!": "整理完成！",
   "All marked as reviewed": "已全部標記為已整理",
@@ -626,5 +626,15 @@
   "Use the first option in Settings → General. By default Northstar follows your browser language.": "在「設定 → 一般」最上方選擇。預設跟隨瀏覽器語言。",
   "What each page does": "各頁面的用途",
   "Why does Northstar ask for access to websites?": "為什麼需要網站存取權限？",
-  "Why is Radar empty?": "雷達為什麼是空的？"
+  "Why is Radar empty?": "雷達為什麼是空的？",
+  "{a} of {b} read today": "今日已讀 {a}/{b}",
+  "{n} a day": "每天 {n} 則",
+  "+1 more report": "另有 1 篇報導",
+  "Daily limit for “For you”": "「為你推薦」每日上限",
+  "Exit focus mode": "退出專注模式",
+  "Focus mode": "專注模式",
+  "Focus mode: hide Radar and security news": "專注模式：隱藏雷達和安全動態",
+  "No limit": "不限制",
+  "Picks only the top stories each day, so you can finish the feed. The rest stays under All.": "每天只挑出最值得看的幾則，看完即止；其餘內容在「全部」中",
+  "You're all caught up for today.": "今天的推薦已看完。"
 }

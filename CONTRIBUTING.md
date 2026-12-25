@@ -23,13 +23,14 @@ npm ci
 npm run dev      # rebuilds dist/ on change; load dist/ via chrome://extensions → Load unpacked
 npm run build    # type-check and production build
 npm test         # unit tests (Vitest)
+npm run smoke    # load dist/ in Chrome and open every page
 ```
 
 Requires Node.js 20 or later.
 
 ## Before you open a pull request
 
-- `npm test`, `npm run build` and `npm run i18n:check` pass. Add or update tests in `tests/` for logic changes.
+- `npm test`, `npm run build`, `npm run smoke` and `npm run i18n:check` pass. Add or update tests in `tests/` for logic changes.
 - Code comments and identifiers are in English.
 - No API keys, personal data or real bookmarks in code, tests, screenshots or fixtures.
 - New permissions in `public/manifest.json` are explained in the pull request and reflected in `PRIVACY.md`.

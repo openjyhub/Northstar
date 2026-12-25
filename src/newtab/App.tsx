@@ -10,6 +10,8 @@ import { LibraryView } from './views/Library';
 import { SettingsView } from './views/Settings';
 import { Onboarding } from './views/Onboarding';
 import { displayScore } from '../lib/feeds/engine';
+import { isRead } from '../lib/feeds/stories';
+import { useStories } from './feed';
 import { newSince } from '../lib/organize';
 import { showShortcuts, useKeyboard } from './keyboard';
 
@@ -48,10 +50,10 @@ function Nav({ view }: { view: View }) {
   const review = store.useStored('review');
   const { lib } = useLib();
   const freshCount = lib ? newSince(lib, review).length : 0;
-  const feed = store.useStored('feedItems');
-  const st = store.useStored('feedState');
+  const { focus } = store.useStored('settings');
+  const { list, limit, state } = useStories();
   const now = Date.now();
-  const fresh = feed.filter(x => x.matched.length && !st.read[x.id] && !st.hidden[x.id] && now - x.publishedAt < 24 * 36e5 && displayScore(x, now) > 3).length;
+  const fresh = focus ? 0 : list.filter(s => !isRead(s, state.read) && (limit > 0 || (now - s.it.publishedAt < 24 * 36e5 && displayScore(s.it, now) > 3))).length;
   const items: { v: View; icon: string; label: string; badge?: number }[] = [
     { v: 'home', icon: 'home', label: t('首页', 'Home') },
     { v: 'radar', icon: 'radar', label: t('雷达', 'Radar'), badge: fresh },
@@ -71,6 +73,9 @@ function Nav({ view }: { view: View }) {
         ))}
       </nav>
       <div class="grow" />
+      <button type="button" class={`ibtn focus-btn ${focus ? 'on' : ''}`} aria-pressed={focus} aria-label={t('专注模式', 'Focus mode')}
+        title={focus ? t('退出专注模式', 'Exit focus mode') : t('专注模式：隐藏雷达和安全动态', 'Focus mode: hide Radar and security news')}
+        onClick={() => store.patchSettings({ focus: !focus })}><Icon name="focus" /></button>
       <button type="button" class="ibtn kbd-help" title={t('键盘快捷键 (?)', 'Keyboard shortcuts (?)')} aria-label={t('键盘快捷键', 'Keyboard shortcuts')} onClick={() => showShortcuts()}><Icon name="keyboard" /></button>
     </header>
   );

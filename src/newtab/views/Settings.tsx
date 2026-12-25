@@ -115,6 +115,12 @@ function General() {
       <Row label={t('保留天数', 'Keep items for (days)')}>
         <input class="input sm" type="number" min={1} max={90} value={s.feedRetentionDays} onChange={e => patch({ feedRetentionDays: Number((e.target as HTMLInputElement).value) })} />
       </Row>
+      <Row label={t('「为你推荐」每日上限', 'Daily limit for “For you”')} hint={t('每天只挑出最值得看的几条，看完即止；其余内容在「全部」中', 'Picks only the top stories each day, so you can finish the feed. The rest stays under All.')}>
+        <select class="input" value={String(s.dailyLimit)} onChange={e => patch({ dailyLimit: Number((e.target as HTMLSelectElement).value) })}>
+          <option value="0">{t('不限制', 'No limit')}</option>
+          {[10, 20, 30, 50].map(n => <option value={String(n)}>{fmt(t('每天 {n} 条', '{n} a day'), { n })}</option>)}
+        </select>
+      </Row>
       <h4>{t('收藏夹', 'Library')}</h4>
       <Row label={t('新收藏自动整理', 'Organize new bookmarks')} hint={t('只处理「上次整理」之后新加的书签', 'Only bookmarks added since your last review')}>
         <select class="input" value={s.autoOrganize} onChange={e => patch({ autoOrganize: (e.target as HTMLSelectElement).value as S['autoOrganize'] })}>
