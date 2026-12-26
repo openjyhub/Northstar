@@ -4,6 +4,13 @@ Main user-facing changes in each version. The release workflow publishes the sec
 
 Headings, only when they have entries: `✨ Features`, `🐛 Fixes`, `⚠️ Breaking changes` (anything users must act on: lost settings, new required permissions, a higher minimum Chrome version).
 
+## 0.2.1
+
+### ✨ Features
+
+- Setup starts from a role (developer, security, research or everyday work) and picks matching topics and sources
+- New "Papers & research" source pack: arXiv machine learning and NLP, research labs and science news
+
 ## 0.2.0
 
 ### ✨ Features

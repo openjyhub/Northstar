@@ -7,6 +7,8 @@ import { restoreEntries, trashFolder } from '../../lib/bookmarks';
 import { fmt, fmtDate, relTime, t } from '../../i18n';
 import { Btn, Empty, Favicon, Icon, IconBtn, Kbd, Tabs, Tip, confirmDialog, formDialog, toast } from '../components/ui';
 import { BookmarkRow, BulkBar, useSelection } from '../components/BookmarkRow';
+import { RatingCard } from '../components/RatingCard';
+import { countCleanup } from '../../lib/rating';
 import { aiOrganize } from '../components/AiOrganize';
 import { ALL_ORIGINS, archiveWithToast, ensureOrigins, go, lastUse, usage, useLib } from '../state';
 
@@ -231,11 +233,13 @@ function Health({ lib }: { lib: Lib }) {
     }
     toast(fmt(t('已更新 {n} 个链接为新地址', 'Updated {n} link(s) to their new address'), { n }));
     sel.clear();
+    if (n) await countCleanup();
   };
   const pickDupExtras = () => sel.set(new Set(h.dupGroups.flatMap(g => g.slice(1).map(b => b.id))));
   const delEmpty = async () => {
     for (const f of h.emptyFolders) await chrome.bookmarks.remove(f.id).catch(() => {});
     toast(fmt(t('已删除 {n} 个空文件夹', 'Removed {n} empty folder(s)'), { n: h.emptyFolders.length }));
+    await countCleanup();
   };
 
   const desc: Record<HTab, string> = {
@@ -277,6 +281,7 @@ function Health({ lib }: { lib: Lib }) {
         {tab === 'stale' && h.stale.length > 0 && <Btn small variant="primary" icon="archive" onClick={async () => {
           if (await confirmDialog(t('全部归档', 'Archive all'), fmt(t('把 {n} 个沉睡书签移到「其他书签 / 📦 Archive」，并保留原来的文件夹结构。随时可以搬回来。', 'Move {n} dormant bookmarks to “Other bookmarks / 📦 Archive”, keeping their folder structure. You can move them back anytime.'), { n: h.stale.length }), t('归档', 'Archive'))) {
             await archiveWithToast(lib, h.stale.map(b => b.id));
+            await countCleanup();
           }
         }}>{fmt(t('全部归档 {n}', 'Archive all {n}'), { n: h.stale.length })}</Btn>}
       </div>
@@ -307,7 +312,8 @@ function Health({ lib }: { lib: Lib }) {
         {h.checked > 0 && tab !== 'empty' && !items.length && <Empty icon="check" title={t('很干净', 'All clean')} />}
         {tab === 'empty' && !h.emptyFolders.length && <Empty icon="check" title={t('很干净', 'All clean')} />}
       </div>
-      <BulkBar ids={[...sel.sel]} onClear={sel.clear} />
+      <BulkBar ids={[...sel.sel]} onClear={sel.clear} onCleaned={countCleanup} />
+      <RatingCard busy={sel.sel.size > 0} />
     </div>
   );
 }
@@ -405,7 +411,7 @@ function StaleGroups({ lib, items, sel }: { lib: Lib; items: Bookmark[]; sel: Re
               <Btn small variant="ghost" onClick={e => { e.stopPropagation(); sel.set(s => { const n = new Set(s); bms.forEach(b => (allSel ? n.delete(b.id) : n.add(b.id))); return n; }); }}>
                 {allSel ? t('取消选择', 'Unselect') : t('选中这组', 'Select group')}
               </Btn>
-              <Btn small icon="archive" onClick={e => { e.stopPropagation(); archiveWithToast(lib, bms.map(b => b.id)); }}>{t('归档这组', 'Archive group')}</Btn>
+              <Btn small icon="archive" onClick={e => { e.stopPropagation(); archiveWithToast(lib, bms.map(b => b.id)).then(countCleanup); }}>{t('归档这组', 'Archive group')}</Btn>
             </div>
             {isOpen && bms.map(it => <BookmarkRow key={it.id} it={it} selected={sel.sel.has(it.id)} onToggle={sel.toggle} showPath={false} />)}
           </div>

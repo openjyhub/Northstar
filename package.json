@@ -1,7 +1,7 @@
 {
   "name": "northstar",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local-first new tab: bookmarks, a personal tech & security radar and a read-later inbox, with optional AI.",
   "license": "MIT",
   "type": "module",
@@ -9,6 +9,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "dev": "vite build --watch --mode development",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",

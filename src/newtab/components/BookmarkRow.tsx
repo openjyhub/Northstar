@@ -114,7 +114,7 @@ export function useSelection(order: string[]) {
   return { sel: valid, toggle, clear, all, set: setSel };
 }
 
-export function BulkBar({ ids, onClear, extra }: { ids: string[]; onClear: () => void; extra?: ComponentChildren }) {
+export function BulkBar({ ids, onClear, onCleaned, extra }: { ids: string[]; onClear: () => void; /** After a bulk archive or delete */ onCleaned?: () => void; extra?: ComponentChildren }) {
   const { lib } = useLib();
   if (!ids.length || !lib) return null;
   const openAll = () => ids.forEach(id => {
@@ -126,9 +126,9 @@ export function BulkBar({ ids, onClear, extra }: { ids: string[]; onClear: () =>
       <span class="bulk-count">{fmt(t('已选 {n} 项', '{n} selected'), { n: ids.length })}</span>
       {extra}
       <Btn small icon="move" onClick={() => moveWithPicker(lib, ids).then(onClear)}>{t('移动', 'Move')}</Btn>
-      <Btn small icon="archive" onClick={() => archiveWithToast(lib, ids).then(onClear)}>{t('归档', 'Archive')}</Btn>
+      <Btn small icon="archive" onClick={() => archiveWithToast(lib, ids).then(() => { onClear(); onCleaned?.(); })}>{t('归档', 'Archive')}</Btn>
       <Btn small icon="ext" onClick={openAll}>{t('全部打开', 'Open all')}</Btn>
-      <Btn small icon="trash" variant="danger" onClick={() => deleteWithUndo(lib, ids).then(ok => ok && onClear())}>{t('删除', 'Delete')}</Btn>
+      <Btn small icon="trash" variant="danger" onClick={() => deleteWithUndo(lib, ids).then(ok => { if (ok) { onClear(); onCleaned?.(); } })}>{t('删除', 'Delete')}</Btn>
       <Btn small variant="ghost" onClick={onClear}>{t('取消选择', 'Clear')}</Btn>
     </div>
   );

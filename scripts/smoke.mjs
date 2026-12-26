@@ -66,6 +66,14 @@ try {
   };
 
   await open('onboarding', '', '#app');
+  where = 'onboarding (role)';
+  const next = () => page.click('.ob-actions .btn-primary');
+  await next();
+  await page.click('.ob-roles input[value="security"]');
+  await next();
+  await page.waitForFunction(() => document.querySelectorAll('.ob-step .chip-btn.on').length === 2, { timeout: 5000 }).catch(() => report('the role did not preselect its topics'));
+  await next();
+  await page.waitForFunction(() => document.querySelectorAll('.packs .pack.on').length >= 3, { timeout: 5000 }).catch(() => report('the role did not preselect its sources'));
   await page.evaluate(async (folders, data) => {
     for (const [title, items] of folders) {
       const f = await chrome.bookmarks.create({ parentId: '1', title });

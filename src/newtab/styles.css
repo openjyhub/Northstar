@@ -347,6 +347,7 @@ a.row-title:hover { color: var(--accent-text); }
 .ob-points { padding-left: 18px; }
 .ob-points li { margin: 8px 0; color: var(--text-2); }
 .ob-points b { color: var(--text); }
+.ob-roles .ic { flex: none; margin-top: 1px; color: var(--accent-text); }
 .ob-actions { display: flex; justify-content: space-between; margin-top: 28px; }
 
 /* ---------- Responsive ---------- */
@@ -652,3 +653,14 @@ textarea.input.mono { font-size: 12px; }
 .focus-btn { margin-left: auto; }
 .focus-btn.on { background: var(--accent-soft); color: var(--accent-text); }
 .focus-btn + .kbd-help { margin-left: -16px; }
+
+/* ---------- One-time review invitation ---------- */
+.rate-card { position: fixed; right: 20px; bottom: 20px; z-index: 20; display: flex; gap: 12px; width: min(340px, calc(100vw - 40px)); padding: 14px 16px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); animation: rate-in .4s ease-out; }
+.rate-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); }
+.rate-title { font-weight: 600; }
+.rate-text { margin-top: 2px; font-size: 13px; color: var(--text-2); }
+.rate-acts { display: flex; gap: 6px; margin-top: 10px; }
+/* Keep toasts readable above the card */
+body:has(.rate-card) .toasts { bottom: 202px; transition: bottom .3s ease-out; }
+@keyframes rate-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .rate-card { animation: none; } }

@@ -126,6 +126,20 @@ export const SOURCE_PACKS: SourcePack[] = [
     ],
   },
   {
+    key: 'research',
+    name: { zh: '论文与科研', en: 'Papers & research' },
+    desc: { zh: 'arXiv 机器学习与自然语言处理、Google Research、BAIR、MIT News、Quanta、Science', en: 'arXiv machine learning and NLP, Google Research, BAIR, MIT News, Quanta, Science' },
+    sources: [
+      s('arxiv-lg', 'rss', 'arXiv cs.LG', { url: 'https://rss.arxiv.org/rss/cs.LG' }, true),
+      s('arxiv-cl', 'rss', 'arXiv cs.CL', { url: 'https://rss.arxiv.org/rss/cs.CL' }, true),
+      s('google-research', 'rss', 'Google Research', { url: 'https://research.google/blog/rss/' }),
+      s('bair', 'rss', 'BAIR Blog', { url: 'https://bair.berkeley.edu/blog/feed.xml' }),
+      s('mit-ai', 'rss', 'MIT News · AI', { url: 'https://news.mit.edu/rss/topic/artificial-intelligence2' }),
+      s('quanta', 'rss', 'Quanta Magazine', { url: 'https://www.quantamagazine.org/feed/' }),
+      s('science-news', 'rss', 'Science · News', { url: 'https://www.science.org/rss/news_current.xml' }),
+    ],
+  },
+  {
     key: 'dotnet',
     name: { zh: '.NET / 微软生态', en: '.NET & Microsoft' },
     desc: { zh: '.NET 博客、Visual Studio、Azure', en: '.NET blog, Visual Studio, Azure' },

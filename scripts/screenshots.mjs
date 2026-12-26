@@ -111,10 +111,11 @@ try {
     await page.screenshot({ path: join(out, `${name}.png`) });
     console.log('saved', name);
   };
-  await shot('1-home', '#/home');
+  // Store order: the two reasons to install come first
+  await shot('1-library-health', '#/library/health');
   await shot('2-radar', '#/radar');
-  await shot('3-inbox', '#/inbox');
-  await shot('4-library-health', '#/library/health');
+  await shot('3-home', '#/home');
+  await shot('4-inbox', '#/inbox');
   await shot('5-home-dark', '#/home', 'dark');
 } finally {
   await browser.close();

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Block local-only files (docs.local/, notes.local.md, .env.local ...) even when added with `git add -f`.
+# Enabled by `npm install` (the "prepare" script).
+files=$(git -c core.quotePath=false diff --cached --name-only --no-renames --diff-filter=ACMT | grep -iE '\.local(\.[^/]*)?(/|$)')
+[ -z "$files" ] && exit 0
+echo "Commit blocked: these files are local-only (.local) and must not be committed:" >&2
+echo "$files" | sed 's/^/  /' >&2
+echo "Unstage them with: git restore --staged <file>" >&2
+exit 1

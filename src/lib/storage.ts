@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type {
-  AutoMove, Clicks, DailyPicks, Digest, FeedItem, ReviewState, Suggestion, FeedMeta, FeedState, InboxItem, LinkStatus, Settings, SourceConfig, Topic, TrashEntry,
+  AutoMove, Clicks, DailyPicks, Digest, FeedItem, ReviewState, Suggestion, FeedMeta, FeedState, InboxItem, LinkStatus, RatingState, Settings, SourceConfig, Topic, TrashEntry,
 } from './types';
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -68,6 +68,7 @@ export interface Schema {
   review: ReviewState;
   suggestions: Record<string, Suggestion>;
   autoLog: AutoMove[];
+  rating: RatingState;
 }
 
 export const DEFAULTS: Schema = {
@@ -88,6 +89,7 @@ export const DEFAULTS: Schema = {
   review: { since: 0, handled: {} },
   suggestions: {},
   autoLog: [],
+  rating: { cleanups: 0, asked: false },
 };
 
 type K = keyof Schema;

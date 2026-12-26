@@ -32,6 +32,13 @@ describe('parseFeed (RSS)', () => {
   });
 });
 
+describe('parseFeed (RSS 1.0)', () => {
+  it('reads ISO dates broken over several lines', () => {
+    const [it0] = parseFeed('<rdf:RDF><item rdf:about="x"><title>News</title><link>https://example.com/n</link><dc:date>2026-12-24\nT02:00:00\nZ</dc:date></item></rdf:RDF>');
+    expect(it0.publishedAt).toBe(Date.parse('2026-12-24T02:00:00Z'));
+  });
+});
+
 describe('parseFeed (Atom)', () => {
   const [entry] = parseFeed(ATOM);
   it('prefers the alternate link and decodes the title', () => {
