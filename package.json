@@ -22,14 +22,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.22.0",
+    "@anthropic-ai/sdk": "1.25.0",
     "preact": "11.3.0"
   },
   "devDependencies": {
     "@types/chrome": "0.3.10",
     "puppeteer-core": "26.3.0",
     "typescript": "7.1.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vitest": "5.1.2"
   }
 }
