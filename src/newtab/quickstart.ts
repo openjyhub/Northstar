@@ -1,25 +1,9 @@
-// Sensible out-of-the-box choices, shared by onboarding and the "Turn on Radar" shortcut
+// The "Turn on Radar" shortcut: sensible out-of-the-box choices without going through setup
 import * as store from '../lib/storage';
-import { SOURCE_PACKS, TOPIC_CATALOG, presetToSource, sourcePacks, topicFromDef } from '../lib/feeds/presets';
+import { TOPIC_CATALOG, presetToSource, sourcePacks, topicFromDef } from '../lib/feeds/presets';
 import { refreshFeeds, sourceOrigins } from '../lib/feeds/engine';
-import { getLocale, readsChinese } from '../i18n';
+import { DEFAULT_TOPICS, defaultPacks } from '../lib/roles';
 import { ensureOrigins } from './state';
-
-/** Popular topics preselected when bookmarks give too few hints */
-export const DEFAULT_TOPICS = ['ai-general', 'llm', 'ai-coding', 'security', 'frontend'];
-
-/** Packs to preselect: global ones, the user's region, and packs matching chosen topics */
-export function defaultPacks(topicIds: Set<string>): Set<string> {
-  const loc = getLocale();
-  const s = new Set(['global', 'ai']);
-  for (const p of SOURCE_PACKS) if (p.locales?.some(l => loc === l || loc.startsWith(l + '-'))) s.add(p.key);
-  if (readsChinese()) s.add('cn');
-  if (topicIds.has('dotnet')) s.add('dotnet');
-  if (topicIds.has('python')) s.add('python');
-  if (topicIds.has('k8s') || topicIds.has('cloud')) s.add('devops');
-  if (topicIds.has('security') || topicIds.has('identity')) s.add('security');
-  return s;
-}
 
 /**
  * One click from an empty home page to a working Radar: adds default topics and sources if there are none,

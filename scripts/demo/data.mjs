@@ -7,6 +7,17 @@ const D = 24 * H;
 
 /** Bookmarks: [folder, [[title, url], ...]] under the bookmarks bar, plus a few loose ones */
 export const BOOKMARKS = [
+  ['Old projects', [
+    ['Team wiki: onboarding checklist', 'https://wiki.example.com/onboarding'],
+    ['Conference 2021: all talks', 'https://conf2021.example.org/talks'],
+    ['Icon set (free download)', 'https://icons.example.net/free'],
+    ['CSS grid generator', 'https://tools.example.org/css-grid'],
+    ['Release checklist template', 'https://example.net/templates/release'],
+    ['Beta dashboard', 'https://beta.example.com/dashboard'],
+    ['Weekend hackathon notes', 'https://notes.example.org/hackathon'],
+    ['API playground (old)', 'http://api.example.net/playground'],
+    ['Style guide v1', 'http://design.example.com/v1'],
+  ]],
   ['Dev', [
     ['MDN Web Docs', 'https://developer.mozilla.org/'],
     ['TypeScript Handbook', 'https://www.typescriptlang.org/docs/'],
@@ -45,16 +56,23 @@ export const BOOKMARKS = [
   ]],
 ];
 export const LOOSE_BOOKMARKS = [
+  ['Dead project page', 'https://gone.example.com/project'],
+  ['Prompt patterns (notes)', 'https://example.com/notes/prompt-patterns'],
+  ['Building local-first apps', 'https://example.com/blog/local-first'],
   ['GitHub', 'https://github.com/'],
   ['Stack Overflow', 'https://stackoverflow.com/'],
-  ['Dead project page', 'https://gone.example.com/project'],
 ];
 
 /** Link-check results so the health view has something to show */
 export function linkStatus(now) {
+  const checkedAt = now - 2 * H;
+  const all = [...BOOKMARKS.flatMap(([, items]) => items), ...LOOSE_BOOKMARKS].map(([, url]) => [url, { status: 'ok', code: 200, checkedAt }]);
+  const dead = ['https://gone.example.com/project', 'https://wiki.example.com/onboarding', 'https://conf2021.example.org/talks', 'https://icons.example.net/free', 'https://tools.example.org/css-grid', 'https://beta.example.com/dashboard', 'https://notes.example.org/hackathon'];
+  const moved = [['http://wiki.example.org/start', 'https://docs.example.org/'], ['http://api.example.net/playground', 'https://api.example.net/playground'], ['http://design.example.com/v1', 'https://design.example.com/']];
   return {
-    'https://gone.example.com/project': { status: 'dead', code: 404, checkedAt: now - 2 * H },
-    'http://wiki.example.org/start': { status: 'redirect', code: 301, finalUrl: 'https://docs.example.org/', checkedAt: now - 2 * H },
+    ...Object.fromEntries(all),
+    ...Object.fromEntries(dead.map(url => [url, { status: 'dead', code: 404, checkedAt }])),
+    ...Object.fromEntries(moved.map(([url, finalUrl]) => [url, { status: 'redirect', code: 301, finalUrl, checkedAt }])),
   };
 }
 

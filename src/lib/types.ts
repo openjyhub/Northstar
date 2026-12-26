@@ -137,6 +137,13 @@ export interface DailyPicks {
   extra: number;
 }
 
+/** One-time review invitation (see lib/rating.ts) */
+export interface RatingState {
+  /** Bulk cleanups done in the health check */
+  cleanups: number;
+  asked: boolean;
+}
+
 export interface Digest {
   date: string;
   text: string;

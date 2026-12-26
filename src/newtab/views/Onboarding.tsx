@@ -7,24 +7,31 @@ import { bookmarkedRepos, suggestInterests } from '../../lib/interests';
 import { L, fmt, readsChinese, t } from '../../i18n';
 import { Btn, Icon, Spinner } from '../components/ui';
 import { ensureOrigins, useLib } from '../state';
-import { DEFAULT_TOPICS, defaultPacks } from '../quickstart';
-
+import { DEFAULT_TOPICS, ROLES, defaultPacks, defaultTopics, type RoleId } from '../../lib/roles';
 
 export function Onboarding() {
   const { lib, hist } = useLib();
   const [step, setStep] = useState(0);
   const sugg = useMemo(() => (lib ? suggestInterests(lib, hist) : []), [lib, hist]);
   const repos = useMemo(() => (lib ? bookmarkedRepos(lib) : []), [lib]);
+  const [roleId, setRoleId] = useState<RoleId | null>(null);
   const [topics, setTopics] = useState<Set<string> | null>(null);
   const [packs, setPacks] = useState<Set<string> | null>(null);
   const [watchRepos, setWatchRepos] = useState(true);
   const [provider, setProvider] = useState<AIProvider>('none');
   const [busy, setBusy] = useState(false);
 
-  // Preselect based on the inferred interests
-  // Few bookmarks → few hints: fall back to popular topics so Radar is useful from day one
-  const topicSel = topics ?? new Set(sugg.length >= 3 ? sugg.slice(0, 6).map(s => s.def.id) : [...sugg.map(s => s.def.id), ...DEFAULT_TOPICS]);
-  const packSel = packs ?? defaultPacks(topicSel);
+  // Preselect from the role (optional) and the interests inferred from bookmarks
+  const role = ROLES.find(r => r.id === roleId);
+  const topicSel = topics ?? defaultTopics(sugg, role);
+  const packSel = packs ?? defaultPacks(topicSel, role);
+  // A different role starts from its own defaults again
+  const pickRole = (id: RoleId) => {
+    if (id === roleId) return;
+    setRoleId(id);
+    setTopics(null);
+    setPacks(null);
+  };
   const toggle = (set: Set<string>, v: string) => { const n = new Set(set); n.has(v) ? n.delete(v) : n.add(v); return n; };
 
   const finish = async () => {
@@ -60,8 +67,23 @@ export function Onboarding() {
       <p class="muted small">🔒 {t('所有数据只保存在你的浏览器中，没有账号、没有服务器。', 'Everything stays in your browser. No account, no server.')}</p>
     </div>,
     <div class="ob-step">
+      <h2 id="ob-role">{t('哪个最像你？', 'Which one is most like you?')}</h2>
+      <p class="muted">{t('我们会据此预选主题和信息源，后面两步都能修改。不选也可以直接下一步。', 'This preselects topics and sources, and you can change both in the next two steps. You can also continue without choosing.')}</p>
+      <div class="radio-cards ob-roles" role="radiogroup" aria-labelledby="ob-role">
+        {ROLES.map(r => (
+          <label class={`radio-card ${roleId === r.id ? 'on' : ''}`}>
+            <input type="radio" name="ob-role" value={r.id} checked={roleId === r.id} onChange={() => pickRole(r.id)} />
+            <Icon name={r.icon} size={20} />
+            <div><b>{L(r.name)}</b><div class="muted small">{L(r.desc)}</div></div>
+          </label>
+        ))}
+      </div>
+    </div>,
+    <div class="ob-step">
       <h2>{t('你关注什么？', 'What do you follow?')}</h2>
-      <p class="muted">{t('根据你的收藏夹推断（数字为相关书签数），可随时在设置中调整。', 'Inferred from your bookmarks (number = related bookmarks). You can change this anytime.')}</p>
+      <p class="muted">{sugg.length
+        ? t('根据你的收藏夹推断（数字为相关书签数），可随时在设置中调整。', 'Inferred from your bookmarks (number = related bookmarks). You can change this anytime.')
+        : t('可随时在设置中调整。', 'You can change this anytime in Settings.')}</p>
       <div class="chips big">
         {sugg.map(s => (
           <button type="button" class={`chip-btn ${topicSel.has(s.def.id) ? 'on' : ''}`} onClick={() => setTopics(toggle(topicSel, s.def.id))}>

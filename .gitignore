@@ -21,3 +21,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Local-only files, e.g. docs.local/ or notes.local.md (.githooks/pre-commit blocks them too)
+*.local
+*.local.*

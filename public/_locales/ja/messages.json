@@ -1,6 +1,6 @@
 {
   "appName": { "message": "Northstar — ブックマークとテックレーダー" },
-  "appDesc": { "message": "ローカルファーストの新しいタブ。ブックマークの検索と整理、関心のあるテックニュースの購読、あとで読むインボックスの整理ができます。AI はオプション。" },
+  "appDesc": { "message": "ブックマークを整理：リンク切れや重複を検出。関心のあるテックニュースだけを表示。アカウント不要、プライバシー重視の新しいタブ。" },
   "actionTitle": { "message": "このページを Northstar のインボックスに保存" },
   "cmdSave": { "message": "現在のページをインボックスに保存" },
   "ctxSavePage": { "message": "ページを Northstar のインボックスに保存" },

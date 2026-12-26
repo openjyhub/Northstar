@@ -1,6 +1,6 @@
 {
   "appName": { "message": "Northstar — Bookmarks & Tech Radar" },
-  "appDesc": { "message": "Local-first new tab: search and clean up bookmarks, follow the tech news you care about, triage a read-later inbox. Optional AI." },
+  "appDesc": { "message": "Clean up your bookmarks: find dead links and duplicates. Follow only the tech news you care about. Private new tab, no account." },
   "actionTitle": { "message": "Save this page to Northstar inbox" },
   "cmdSave": { "message": "Save current page to inbox" },
   "ctxSavePage": { "message": "Save page to Northstar inbox" },

@@ -1,6 +1,6 @@
 {
   "appName": { "message": "Northstar — Favoris et radar tech" },
-  "appDesc": { "message": "Nouvel onglet local : recherchez et nettoyez vos favoris, suivez l’actu tech et triez vos lectures. IA en option." },
+  "appDesc": { "message": "Rangez vos favoris : trouvez liens morts et doublons. Ne suivez que l’actu tech qui vous intéresse. Privé et sans compte." },
   "actionTitle": { "message": "Enregistrer cette page dans la boîte de réception Northstar" },
   "cmdSave": { "message": "Enregistrer la page actuelle dans la boîte de réception" },
   "ctxSavePage": { "message": "Enregistrer la page dans la boîte de réception Northstar" },

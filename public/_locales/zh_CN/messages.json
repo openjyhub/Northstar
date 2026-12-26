@@ -1,6 +1,6 @@
 {
   "appName": { "message": "Northstar — 书签与技术雷达" },
-  "appDesc": { "message": "本地优先的新标签页工作台：搜索和清理收藏夹、追踪你关心的技术资讯、整理稍后读收件箱，可选 AI 辅助。" },
+  "appDesc": { "message": "清理收藏夹：找出失效和重复书签。聚焦你关注的：只看你关心的技术资讯。注重隐私的新标签页，无需账号。" },
   "actionTitle": { "message": "把当前页面存入 Northstar 收件箱" },
   "cmdSave": { "message": "保存当前页面到收件箱" },
   "ctxSavePage": { "message": "保存页面到 Northstar 收件箱" },

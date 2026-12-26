@@ -60,6 +60,11 @@ function findImage(block: string, html: string): string | undefined {
   return undefined;
 }
 
+/** Some feeds (science.org) break ISO dates over several lines: "2026-12-24\nT02:00:00\nZ" */
+function parseDate(s: string): number | undefined {
+  return Date.parse(s) || Date.parse(s.replace(/\s+/g, '')) || undefined;
+}
+
 export function parseFeed(xml: string, base?: string): RawItem[] {
   const isAtom = /<feed[\s>]/i.test(xml) && !/<rss[\s>]/i.test(xml);
   const blocks = [...xml.matchAll(isAtom ? /<entry[\s>][\s\S]*?<\/entry>/gi : /<item[\s>][\s\S]*?<\/item>/gi)].map(m => m[0]);
@@ -89,7 +94,7 @@ export function parseFeed(xml: string, base?: string): RawItem[] {
       title,
       summary: cleanSummary(stripHtml(summaryRaw)).slice(0, 500),
       author: author || undefined,
-      publishedAt: date ? Date.parse(date) || undefined : undefined,
+      publishedAt: date ? parseDate(date) : undefined,
       commentsUrl: commentsUrl && /^https?:/.test(commentsUrl) ? commentsUrl : undefined,
       image,
     });

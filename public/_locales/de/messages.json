@@ -1,6 +1,6 @@
 {
   "appName": { "message": "Northstar — Lesezeichen & Tech-Radar" },
-  "appDesc": { "message": "Local-first Neuer Tab: Lesezeichen suchen und aufräumen, Tech-News verfolgen, Später-lesen-Inbox sichten. Optional mit KI." },
+  "appDesc": { "message": "Lesezeichen aufräumen: tote Links und Duplikate finden. Nur Tech-News lesen, die dich interessieren. Privat und ohne Konto." },
   "actionTitle": { "message": "Diese Seite in der Northstar-Inbox speichern" },
   "cmdSave": { "message": "Aktuelle Seite in Inbox speichern" },
   "ctxSavePage": { "message": "Seite in Northstar-Inbox speichern" },

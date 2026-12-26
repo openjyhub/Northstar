@@ -7,7 +7,7 @@ Northstar replaces Chrome's new tab page with a workspace for your bookmarks, te
 ## Get started
 
 1. Install Northstar from the [Chrome Web Store](https://chromewebstore.google.com/detail/mcmodfaliemeeamaagejjnfnnnjochbd) and open a new tab. If Chrome asks whether to keep the change, choose to keep it.
-2. Follow the short setup: pick topics, pick sources, and decide whether to use AI. Everything can be changed later in Settings.
+2. Follow the short setup: pick the role closest to you to get matching topics and sources, adjust them, and decide whether to use AI. Everything can be changed later in Settings.
 3. Allow access to the source sites when Chrome asks. Radar cannot fetch news without it.
 
 If you skipped setup, use **Turn on Radar** on the home page, or **Settings → Data → Run setup again**.

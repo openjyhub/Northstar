@@ -7,7 +7,7 @@ Northstar 把 Chrome 的新标签页变成一个工作台，集中管理书签�
 ## 快速上手
 
 1. 从 [Chrome 应用商店](https://chromewebstore.google.com/detail/mcmodfaliemeeamaagejjnfnnnjochbd) 安装 Northstar，然后打开一个新标签页。如果 Chrome 询问是否保留更改，请选择保留。
-2. 按引导选择主题和信息源，并决定是否使用 AI。这些以后都能在设置里改。
+2. 按引导选一个最接近你的角色，会自动配好主题和信息源，可以再调整，并决定是否使用 AI。这些以后都能在设置里改。
 3. Chrome 询问时，允许访问信息源网站，否则雷达无法获取资讯。
 
 如果跳过了引导，可以点首页的 **开启雷达**，或到 **设置 → 数据 → 重新运行初始设置**。
